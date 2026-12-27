@@ -5,7 +5,7 @@ local EDITOR = "code"
 local EXPLORER = "thunar"
 local BROWSER = "firefox"
 local SATTY = scrPath .. "/satty.sh"
-local SHELLMSG = (os.getenv("HOME") or "") .. "/.local/share/hyprminimal/bin/hyprminimal-msg"
+local SHELLMSG = (os.getenv("HOME") or "") .. "/.local/share/raisdesk/bin/raisdesk-msg"
 
 local KEY = {
 	TERMINAL = ("%s + SPACE"):format(mainMod),
@@ -68,7 +68,7 @@ hl.bind(KEY.EDITOR, hl.dsp.exec_cmd(EDITOR), { description = "Code editor" })
 hl.bind(KEY.EXPLORER, hl.dsp.exec_cmd(EXPLORER), { description = "File manager" })
 hl.bind(KEY.BROWSER, hl.dsp.exec_cmd(BROWSER), { description = "Browser" })
 
--- 2. Shell (hyprminimal)
+-- 2. Shell (raisdesk)
 hl.bind(KEY.LAUNCHER, hl.dsp.exec_cmd(SHELLMSG .. " launcher"), { description = "Toggle launcher" })
 hl.bind(KEY.LOCK, hl.dsp.exec_cmd(SHELLMSG .. " lock"), { description = "Lock screen" })
 hl.bind(KEY.SETTINGS, hl.dsp.exec_cmd(SHELLMSG .. " settings"), { description = "Toggle settings" })

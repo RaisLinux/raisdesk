@@ -1,10 +1,10 @@
 // The Settings window (Super+I): one more window of this resident program, so it opens instantly and costs
 // little. Closing parks it on a special workspace nothing shows (Hyprland keeps it mapped, sends it no frames):
-// the next Super+I only moves it back. hypr/layerrules.lua floats and centres it (class dev.hyprminimal.Settings).
+// the next Super+I only moves it back. hypr/layerrules.lua floats and centres it (class dev.raisdesk.Settings).
 // An ordinary window: a click outside it goes to what was clicked; Esc, Super+I or its close button close it.
 
-#define PARK "special:hyprminimal-settings"
-#define SETTINGS_APP_ID "dev.hyprminimal.Settings"
+#define PARK "special:raisdesk-settings"
+#define SETTINGS_APP_ID "dev.raisdesk.Settings"
 
 enum { CH_BAR, CH_NOTIFY, CH_THEME, CH_DESKTOP, CH_STARTUP, CH_N };
 
@@ -113,7 +113,7 @@ static void settings_toast(const char *text, int seconds) {
     SW.toast_timer = g_timeout_add_seconds(seconds, toast_off, NULL);
 }
 
-static gboolean hyprminimal_active(void) {
+static gboolean raisdesk_active(void) {
     char *p = g_build_filename(RUN_DIR, "active", NULL);
     gboolean on = g_file_test(p, G_FILE_TEST_EXISTS);
     g_free(p);
@@ -126,7 +126,7 @@ static SPage *current_page(void) {
 }
 
 static void update_banners(void) {
-    gtk_widget_set_visible(SW.run_banner, !hyprminimal_active());
+    gtk_widget_set_visible(SW.run_banner, !raisdesk_active());
     SPage *p = current_page();
     const char *comp = p ? p->error_comp : NULL;
     char *msg = comp ? read_error(comp) : g_strdup("");
@@ -204,10 +204,10 @@ static void confirm(const char *heading, const char *body, const char *verb, voi
 static void spawn_quiet(const char *const *argv) { spawn_app(argv); }
 
 static void reload_bar(void) {
-    // `hyprminimal respawn` restarts waybar locked (never twice); a crash or a config waybar rejects is
+    // `raisdesk respawn` restarts waybar locked (never twice); a crash or a config waybar rejects is
     // caught by its watchdog. Not SIGUSR2: waybar can segfault on in-place reloads.
-    if (!hyprminimal_active()) return;
-    char *bin = g_build_filename(REPO, "bin", "hyprminimal", NULL);
+    if (!raisdesk_active()) return;
+    char *bin = g_build_filename(REPO, "bin", "raisdesk", NULL);
     const char *argv[] = {bin, "respawn", "waybar", NULL};
     spawn_quiet(argv);
     g_free(bin);
@@ -451,7 +451,7 @@ static GtkWidget *page_bar(void) {
     return sc;
 }
 
-// Super+M (bin/hyprminimal-msg bar) just showed/hid the running bar: save that, without restarting waybar
+// Super+M (bin/raisdesk-msg bar) just showed/hid the running bar: save that, without restarting waybar
 static void settings_bar_toggled(void) {
     if (!CFG) load_settings();
     cfg_set_bool("bar", "hidden", !cfg_bool("bar", "hidden"));
@@ -469,7 +469,7 @@ static void settings_bar_toggled(void) {
 static void dnd_switched(GtkSwitch *sw, GParamSpec *ps, gpointer d) { (void)ps; (void)d; dnd_set(gtk_switch_get_active(sw)); }
 static void test_notification(GtkWidget *w, gpointer d) {
     (void)w; (void)d;
-    const char *argv[] = {"notify-send", "-a", "hyprminimal", "Test notification", "This is how it looks", NULL};
+    const char *argv[] = {"notify-send", "-a", "raisdesk", "Test notification", "This is how it looks", NULL};
     spawn_quiet(argv);
 }
 
@@ -633,7 +633,7 @@ static GtkWidget *page_startup(void) {
     row_suffix(row, pick);
     row_suffix(row, add);
     char *log = g_build_filename(RUN_DIR, "startup.log", NULL), *el = g_markup_escape_text(log, -1);
-    char *desc = g_strdup_printf("Started once per login, after the bar is up (not again on hyprminimal restart). "
+    char *desc = g_strdup_printf("Started once per login, after the bar is up (not again on raisdesk restart). "
                                  "Output goes to %s.", el);
     SU.list = group_new(p, "Run at login", desc);
     g_free(desc); g_free(el); g_free(log);
@@ -643,14 +643,14 @@ static GtkWidget *page_startup(void) {
 
 // ---------------------------------------------------------------- System, About
 static void shell_cmd(const char *action) {
-    char *bin = g_build_filename(REPO, "bin", "hyprminimal", NULL);
+    char *bin = g_build_filename(REPO, "bin", "raisdesk", NULL);
     const char *argv[] = {bin, action, NULL};
     spawn_quiet(argv);   // its own session: survives this program being restarted by it
     g_free(bin);
-    settings_toast(!strcmp(action, "start") ? "Starting hyprminimal…" : "Restarting hyprminimal…", 3);
+    settings_toast(!strcmp(action, "start") ? "Starting raisdesk…" : "Restarting raisdesk…", 3);
 }
 
-static void restart_shell(GtkWidget *w, gpointer d) { (void)w; (void)d; shell_cmd(hyprminimal_active() ? "restart" : "start"); }
+static void restart_shell(GtkWidget *w, gpointer d) { (void)w; (void)d; shell_cmd(raisdesk_active() ? "restart" : "start"); }
 
 static void open_tool(GtkWidget *w, gpointer cmd) {
     (void)w;
@@ -671,7 +671,7 @@ static GtkWidget *action_row(GtkWidget *list, const char *title, const char *sub
 static GtkWidget *page_system(void) {
     GtkWidget *p, *sc = page_new(&p);
     GtkWidget *g = group_new(p, "Shell", NULL);
-    action_row(g, "Restart hyprminimal", "Reload bar, popups, notifications and OSD", "Restart", restart_shell, NULL);
+    action_row(g, "Restart raisdesk", "Reload bar, popups, notifications and OSD", "Restart", restart_shell, NULL);
     GtkWidget *g2 = group_new(p, "System settings", NULL);
     action_row(g2, "Audio", "Output, input and app volumes", "Open", open_tool, "pavucontrol");
     action_row(g2, "Displays", "Resolution, scale, arrangement", "Open", open_tool, "nwg-displays");
@@ -681,7 +681,7 @@ static GtkWidget *page_system(void) {
 
 static GtkWidget *page_about(void) {
     GtkWidget *p, *sc = page_new(&p);
-    GtkWidget *g = group_new(p, "hyprminimal", "A minimal shell for Hyprland, official Arch packages only.");
+    GtkWidget *g = group_new(p, "raisdesk", "A minimal shell for Hyprland, official Arch packages only.");
     static const char *pkgs[] = {"hyprland", "waybar", "hyprlock", NULL};
     char *out = NULL;
     g_spawn_sync(NULL, (char *[]){"pacman", "-Q", "hyprland", "waybar", "hyprlock", NULL}, NULL,

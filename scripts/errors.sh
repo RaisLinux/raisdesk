@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Bar error pill: red "⚠ Bar" (or "⚠ 2 errors") while a part of hyprminimal failed; hidden otherwise.
-# No polling: bin/hyprminimal and Settings refresh it with `pkill -RTMIN+9 waybar` when an error appears or clears.
-E=${XDG_RUNTIME_DIR:-/tmp}/hyprminimal/errors
+# Bar error pill: red "⚠ Bar" (or "⚠ 2 errors") while a part of raisdesk failed; hidden otherwise.
+# No polling: bin/raisdesk and Settings refresh it with `pkill -RTMIN+9 waybar` when an error appears or clears.
+E=${XDG_RUNTIME_DIR:-/tmp}/raisdesk/errors
 declare -A NAME=([waybar]="Bar" [panels]="Popups"
                  [settings]="Settings" [build]="Build")
 json() { local s=${1//\\/\\\\}; s=${s//\"/\\\"}; s=${s//$'\n'/\\n}; s=${s//$'\t'/ }; printf '%s' "$s"; }

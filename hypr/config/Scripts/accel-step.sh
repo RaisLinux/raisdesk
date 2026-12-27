@@ -29,5 +29,5 @@ fi
 
 sign=$([[ $dir == up ]] && echo + || echo -)
 
-# hyprminimal-msg changes the value and shows the hyprminimal OSD
-"$HOME/.local/share/hyprminimal/bin/hyprminimal-msg" "$kind" "${sign}${step}"
+# raisdesk-msg changes the value and shows the raisdesk OSD
+"$HOME/.local/share/raisdesk/bin/raisdesk-msg" "$kind" "${sign}${step}"

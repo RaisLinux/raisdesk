@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# hyprminimal: run the hyprminimal shell inside the running Hyprland. Commands: see usage() below.
+# raisdesk: run the raisdesk shell inside the running Hyprland. Commands: see usage() below.
 set -uo pipefail
 # never pass a GTK4 LD_PRELOAD on to waybar (GTK3): it crashes at start
 unset LD_PRELOAD
 
 DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
-RUN="${XDG_RUNTIME_DIR:-/tmp}/hyprminimal"
-GEN="$DIR/.generated"   # rendered from settings.json by hyprminimal-settings --apply (helpers/panels.c)
+RUN="${XDG_RUNTIME_DIR:-/tmp}/raisdesk"
+GEN="$DIR/.generated"   # rendered from settings.json by raisdesk-settings --apply (helpers/panels.c)
 GOOD="$GEN/good"        # last config each component ran on without crashing
 ERR="$RUN/errors"       # ERR/NAME: why a component failed; the bar shows a red pill, Settings a red banner
-export PATH="$DIR/bin:$PATH" HYPRMINIMAL_DIR="$DIR"
+export PATH="$DIR/bin:$PATH" RAISDESK_DIR="$DIR"
 
 # panels: helpers/panels.c, everything on screen but the bar: popups, control center, notifications, OSD
 COMPONENTS=(waybar panels)
@@ -21,7 +21,7 @@ declare -A FIX=([waybar]="Check Settings → Bar, or waybar/config.jsonc and way
 
 usage() {
   cat <<'EOF'
-usage: hyprminimal <command>
+usage: raisdesk <command>
 
   start      start the shell
   stop       stop it
@@ -41,8 +41,8 @@ unlock_fd() { [[ ${LOCKFD:-} ]] && eval "exec ${LOCKFD}>&-"; return 0; }
 # desktop notification, only when a notification daemon (normally ours, helpers/panels.c) is running:
 # never D-Bus-activate another one
 notify() {  # urgency title body
-  busctl --user list 2>/dev/null | grep -q "^org.freedesktop.Notifications " || { echo "hyprminimal: $2: $3" >&2; return; }
-  notify-send -a hyprminimal -i dialog-warning -u "$1" "$2" "$3" 2>/dev/null
+  busctl --user list 2>/dev/null | grep -q "^org.freedesktop.Notifications " || { echo "raisdesk: $2: $3" >&2; return; }
+  notify-send -a raisdesk -i dialog-warning -u "$1" "$2" "$3" 2>/dev/null
 }
 
 # rendered config file to start NAME with: the last working copy while NAME is in fallback
@@ -95,8 +95,8 @@ start_one() {   # start a single component (not running already)
       fi
       spawn panels "$GEN/bin/panels"
       # wait for it on the bus: notifications sent before that would get no daemon
-      for _ in $(seq 30); do busctl --user list 2>/dev/null | grep -q "^dev.hyprminimal.Panels " && break; sleep 0.1; done ;;
-    *) echo "hyprminimal: unknown component $1" >&2; return 2 ;;
+      for _ in $(seq 30); do busctl --user list 2>/dev/null | grep -q "^dev.raisdesk.Panels " && break; sleep 0.1; done ;;
+    *) echo "raisdesk: unknown component $1" >&2; return 2 ;;
   esac
 }
 
@@ -138,7 +138,7 @@ build_report() {
 
 # bar popups (calendar, battery, network, Wi-Fi list, system): helpers/panels.c, resident
 panels_quit() {
-  gdbus call --session --dest dev.hyprminimal.Panels --object-path /dev/hyprminimal/Panels \
+  gdbus call --session --dest dev.raisdesk.Panels --object-path /dev/raisdesk/Panels \
     --method org.gtk.Actions.Activate quit "[]" "{}" >/dev/null 2>&1
   for _ in $(seq 20); do pgrep -f "^$GEN/bin/panels" >/dev/null || break; sleep 0.05; done
 }
@@ -224,7 +224,7 @@ watchdog() {
         start_one "$c"; unlock
         notify critical "${NAME[$c]} failed on the new settings" \
           "$reason
-Went back to the last working settings; the rest of hyprminimal is unaffected. ${FIX[$c]}"
+Went back to the last working settings; the rest of raisdesk is unaffected. ${FIX[$c]}"
         continue
       fi
       local recent=() t0
@@ -236,7 +236,7 @@ Went back to the last working settings; the rest of hyprminimal is unaffected. $
         notify critical "${NAME[$c]} keeps crashing, stopped restarting it" \
           "$reason
 ${FIX[$c]}
-Log: $RUN/${LOG[$c]}.log — after fixing run: hyprminimal restart"
+Log: $RUN/${LOG[$c]}.log — after fixing run: raisdesk restart"
         continue
       fi
       start_one "$c"; unlock
@@ -257,9 +257,9 @@ Log: $RUN/${LOG[$c]}.log — after fixing run: hyprminimal restart"
 stop_components() {
   # nothing of ours running (fresh login): skip ~20 pkill/pgrep scans and the settle sleep (~1 s)
   pgrep -x "$(IFS='|'; echo "${COMPONENTS[*]}|waitpids")" >/dev/null \
-    || pgrep -f "$DIR/bin/hyprminimal watchdog" >/dev/null \
+    || pgrep -f "$DIR/bin/raisdesk watchdog" >/dev/null \
     || { [[ -f $RUN/caffeine.pid ]] && kill "$(cat "$RUN/caffeine.pid")" 2>/dev/null; rm -f "$RUN/caffeine.pid"; return 0; }
-  pkill -f "$DIR/bin/hyprminimal watchdog"; pkill -f "$GEN/bin/waitpids"
+  pkill -f "$DIR/bin/raisdesk watchdog"; pkill -f "$GEN/bin/waitpids"
   for c in "${COMPONENTS[@]}"; do stop_one "$c"; done
   [[ -f $RUN/caffeine.pid ]] && kill "$(cat "$RUN/caffeine.pid")" 2>/dev/null; rm -f "$RUN/caffeine.pid"
   sleep 0.3
@@ -269,8 +269,8 @@ start_components() {
   local err stamp="$GEN/.applied"
   build_report   # first: the render below is helpers/panels.c (panels --apply)
   # re-render only when settings.json or a repo config changed since the last render.
-  # HYPRMINIMAL_FORCE_APPLY=1 renders anyway.
-  if [[ ${HYPRMINIMAL_FORCE_APPLY:-} || ! -f $stamp ]] \
+  # RAISDESK_FORCE_APPLY=1 renders anyway.
+  if [[ ${RAISDESK_FORCE_APPLY:-} || ! -f $stamp ]] \
      || [[ $(find "$DIR" \( -path "$GEN" -o -path "$DIR/.git" \) -prune -o -newer "$stamp" -print -quit 2>/dev/null) ]]; then
     if err=$("$GEN/bin/panels" --apply 2>&1); then touch "$stamp"
     else RENDER_ERR=${err##*$'\n'}; rm -f "$stamp"; fi   # reported once panels is up
@@ -281,13 +281,13 @@ start_components() {
   # one "current player" for bar, panel and media keys (several Firefox tabs = several players)
   pgrep -x playerctld >/dev/null || spawn playerctld playerctld daemon
   if [[ ${RENDER_ERR:-} ]]; then set_error settings "Settings could not be applied: $RENDER_ERR"; else clear_error settings; fi
-  [[ ${RENDER_ERR:-} ]] && notify critical "hyprminimal: settings could not be applied" \
+  [[ ${RENDER_ERR:-} ]] && notify critical "raisdesk: settings could not be applied" \
     "$RENDER_ERR
 Using the last working files. Check settings.json (or reopen Settings and change the value back)."
-  setsid -f "$DIR/bin/hyprminimal" watchdog >"$RUN/watchdog.log" 2>&1 </dev/null
+  setsid -f "$DIR/bin/raisdesk" watchdog >"$RUN/watchdog.log" 2>&1 </dev/null
 }
 
-# Settings → Startup: user commands, once per Hyprland session, so hyprminimal restart / stop+start never
+# Settings → Startup: user commands, once per Hyprland session, so raisdesk restart / stop+start never
 # launch them twice. The marker holds the Hyprland instance it ran in: XDG_RUNTIME_DIR is NOT cleared on
 # logout while the user's systemd manager lives on (quick re-login), so a bare "done" file would survive
 # a log out / log in and skip the commands.
@@ -295,7 +295,7 @@ run_startup() {
   local sig=${HYPRLAND_INSTANCE_SIGNATURE:-no-hyprland}
   [[ $(cat "$RUN/startup.done" 2>/dev/null) == "$sig" ]] && return
   printf '%s\n' "$sig" >"$RUN/startup.done"
-  # Bluetooth is off at every login (install.sh also sets AutoEnable=false); hyprminimal restart keeps
+  # Bluetooth is off at every login (install.sh also sets AutoEnable=false); raisdesk restart keeps
   # whatever you switched on. In the background: bluetoothctl can take a moment while bluetoothd starts.
   ( unlock_fd; systemctl is-active -q bluetooth && timeout 5 bluetoothctl power off ) >/dev/null 2>&1 </dev/null &
   disown
@@ -312,26 +312,26 @@ case ${1:-} in
     mkdir -p "$RUN"; touch "$RUN/active"; rm -rf "$RUN/fallback" "$ERR"
     stop_components; start_components
     run_startup
-    echo "hyprminimal started (logs: $RUN)"
+    echo "raisdesk started (logs: $RUN)"
     ;;
   stop)
     rm -f "$RUN/active"
     stop_components
     panels_quit
-    echo "hyprminimal stopped"
+    echo "raisdesk stopped"
     ;;
   restart)
-    [[ -e $RUN/active ]] || { echo "hyprminimal is not active"; exit 1; }
-    # build BEFORE quitting panels: a keybind (hyprminimal-msg) during the ~2 s compile would start the old
+    [[ -e $RUN/active ]] || { echo "raisdesk is not active"; exit 1; }
+    # build BEFORE quitting panels: a keybind (raisdesk-msg) during the ~2 s compile would start the old
     # binary, and the new one then just hands off to that running instance
     build_report
     panels_quit                    # rebuilt from helpers/panels.c if it changed, then started again
     rm -rf "$RUN/fallback" "$ERR"
-    stop_components; start_components; echo "hyprminimal restarted"
+    stop_components; start_components; echo "raisdesk restarted"
     ;;
   respawn)
     [[ -e $RUN/active ]] || exit 0
-    c=${2:-}; [[ -n ${LOG[$c]:-} ]] || { echo "usage: hyprminimal respawn ${COMPONENTS[*]}"; exit 2; }
+    c=${2:-}; [[ -n ${LOG[$c]:-} ]] || { echo "usage: raisdesk respawn ${COMPONENTS[*]}"; exit 2; }
     with_lock "$c" respawn_one "$c"
     ;;
   watchdog) watchdog ;;
@@ -340,12 +340,12 @@ case ${1:-} in
     build_helpers || { echo "building the C helpers failed: $RUN/helpers-build.log" >&2; exit 1; }
     ;;
   status)
-    [[ -e $RUN/active ]] && echo "hyprminimal: active" || echo "hyprminimal: stopped"
-    # every process hyprminimal runs, with its PSS (/proc/PID/smaps_rollup): shared pages such as the GTK
+    [[ -e $RUN/active ]] && echo "raisdesk: active" || echo "raisdesk: stopped"
+    # every process raisdesk runs, with its PSS (/proc/PID/smaps_rollup): shared pages such as the GTK
     # libraries are split between the processes using them, so the total is honest (RSS counts them in each)
     rows=(
       "waybar|-x waybar" "panels|-f ^$GEN/bin/panels"
-      "playerctld|-x playerctld" "watchdog|-f $DIR/bin/hyprminimal watchdog"
+      "playerctld|-x playerctld" "watchdog|-f $DIR/bin/raisdesk watchdog"
       "media|-f ^$GEN/bin/media" "waitpids|-f ^$GEN/bin/waitpids"
     )
     total=0 procs=0
@@ -367,5 +367,5 @@ case ${1:-} in
     exit 0
     ;;
   ""|help|-h|--help) usage ;;
-  *) echo "hyprminimal: unknown command '$1'" >&2; usage >&2; exit 1 ;;
+  *) echo "raisdesk: unknown command '$1'" >&2; usage >&2; exit 1 ;;
 esac

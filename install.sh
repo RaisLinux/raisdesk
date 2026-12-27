@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
-# hyprminimal installer: fresh Arch Linux -> ready-to-use Hyprland + hyprminimal desktop.
+# raisdesk installer: fresh Arch Linux -> ready-to-use Hyprland + raisdesk desktop.
 #
-#   git clone <repo> ~/hyprminimal && cd ~/hyprminimal && ./install.sh
+#   git clone <repo> ~/raisdesk && cd ~/raisdesk && ./install.sh
 #
 # Run it as your normal user (it asks for sudo). Safe to run again: it only adds what is missing.
 # It never upgrades the system: only packages that aren't installed yet are installed (pacman -S, no -y).
 #   --tty-login   no login screen: plain TTY login on tty1 (Hyprland starts from ~/.bash_profile)
 #   --no-autostart with --tty-login: don't start Hyprland at the TTY login (start it yourself: start-hyprland)
-#   --reset-hypr  replace ~/.config/hypr with hyprminimal's defaults again (old one is backed up)
-#   --reset-kitty replace ~/.config/kitty/kitty.conf with hyprminimal's stub again (old one is backed up)
+#   --reset-hypr  replace ~/.config/hypr with raisdesk's defaults again (old one is backed up)
+#   --reset-kitty replace ~/.config/kitty/kitty.conf with raisdesk's stub again (old one is backed up)
 #   --no-gpu      don't install GPU drivers
 #   -y, --yes     don't ask questions
 set -euo pipefail
 
 DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
-LINK="$HOME/.local/share/hyprminimal"   # stable path every config uses, wherever the repo was cloned
+LINK="$HOME/.local/share/raisdesk"   # stable path every config uses, wherever the repo was cloned
 HYPR="$HOME/.config/hypr"
 AUTOSTART=1 TTYLOGIN=0 RESET_HYPR=0 RESET_KITTY=0 GPU=1 YES=0
 
@@ -110,7 +110,7 @@ if [[ ${NVIDIA:-} ]]; then
 fi
 
 # ------------------------------------------------------------------ repo link + commands
-step "Linking hyprminimal to $LINK"
+step "Linking raisdesk to $LINK"
 mkdir -p "$(dirname "$LINK")" "$HOME/.local/bin"
 if [[ $(readlink -f "$LINK") != "$DIR" ]]; then
   if [[ -e $LINK && ! -L $LINK ]]; then
@@ -132,20 +132,20 @@ install_hypr() {
   mkdir -p "$HYPR/Scripts"
   cp -r "$DIR"/hypr/config/. "$HYPR/"
   chmod +x "$HYPR"/Scripts/*.sh
-  echo "installed from $DIR/hypr/config on $(date -I)" > "$HYPR/.hyprminimal"
+  echo "installed from $DIR/hypr/config on $(date -I)" > "$HYPR/.raisdesk"
 }
-if [[ -f $HYPR/.hyprminimal && $RESET_HYPR == 0 ]]; then
+if [[ -f $HYPR/.raisdesk && $RESET_HYPR == 0 ]]; then
   # ours already: keep the user's edits, only add files that are missing
   cp -rn "$DIR"/hypr/config/. "$HYPR/"
   echo "  already installed, kept your edits (--reset-hypr to start over)"
 elif [[ -d $HYPR && -n $(ls -A "$HYPR" 2>/dev/null) ]]; then
-  bak="$HOME/.config/hypr.pre-hyprminimal-$(date +%Y%m%d-%H%M%S)"
-  if ask "  $HYPR already has a config. Move it to $bak and use hyprminimal's?"; then
+  bak="$HOME/.config/hypr.pre-raisdesk-$(date +%Y%m%d-%H%M%S)"
+  if ask "  $HYPR already has a config. Move it to $bak and use raisdesk's?"; then
     mv "$HYPR" "$bak"; install_hypr; echo "  old config saved in $bak"
   else
-    warn "kept your config. To use hyprminimal from it, add to hyprland.lua:"
-    echo "      pcall(dofile, os.getenv(\"HOME\") .. \"/.local/share/hyprminimal/hypr/layerrules.lua\")"
-    echo "    and start it at login: $LINK/bin/hyprminimal start   (see hypr/config/ for the full setup)"
+    warn "kept your config. To use raisdesk from it, add to hyprland.lua:"
+    echo "      pcall(dofile, os.getenv(\"HOME\") .. \"/.local/share/raisdesk/hypr/layerrules.lua\")"
+    echo "    and start it at login: $LINK/bin/raisdesk start   (see hypr/config/ for the full setup)"
   fi
 else
   install_hypr
@@ -155,18 +155,18 @@ fi
 step "Installing the kitty terminal config"
 KITTY="$HOME/.config/kitty/kitty.conf"
 mkdir -p "${KITTY%/*}"
-if [[ -f $KITTY ]] && grep -q '^include .*hyprminimal/kitty/defaults.conf' "$KITTY" && (( ! RESET_KITTY )); then
+if [[ -f $KITTY ]] && grep -q '^include .*raisdesk/kitty/defaults.conf' "$KITTY" && (( ! RESET_KITTY )); then
   echo "  already installed, defaults come from the repo, kept your edits (--reset-kitty to start over)"
 elif [[ -s $KITTY ]]; then
-  # a foreign config, or an old hyprminimal one (a full copy that never picked up new defaults)
-  bak="$KITTY.pre-hyprminimal-$(date +%Y%m%d-%H%M%S)"
-  if grep -q '^# hyprminimal kitty config' "$KITTY"; then msg="  $KITTY is an old hyprminimal copy. Update it (old one moved to $bak)?"
-  else msg="  $KITTY already exists. Move it to $bak and use hyprminimal's?"; fi
+  # a foreign config, or an old raisdesk one (a full copy that never picked up new defaults)
+  bak="$KITTY.pre-raisdesk-$(date +%Y%m%d-%H%M%S)"
+  if grep -q '^# raisdesk kitty config' "$KITTY"; then msg="  $KITTY is an old raisdesk copy. Update it (old one moved to $bak)?"
+  else msg="  $KITTY already exists. Move it to $bak and use raisdesk's?"; fi
   if (( RESET_KITTY )) || ask "$msg"; then
     mv "$KITTY" "$bak"; cp "$DIR/kitty/kitty.conf" "$KITTY"; echo "  old config saved in $bak"
   else
-    warn "kept your kitty config. For hyprminimal's defaults and colours add to its top:"
-    echo "      include ~/.local/share/hyprminimal/kitty/defaults.conf"
+    warn "kept your kitty config. For raisdesk's defaults and colours add to its top:"
+    echo "      include ~/.local/share/raisdesk/kitty/defaults.conf"
   fi
 else
   cp "$DIR/kitty/kitty.conf" "$KITTY"
@@ -175,7 +175,7 @@ pgrep -x kitty >/dev/null && pkill -USR1 -x kitty || true   # live-reload open t
 
 # ------------------------------------------------------------------ fonts: Noto Sans everywhere
 mkdir -p "$HOME/.config/fontconfig/conf.d"
-ln -sfn "$LINK/fontconfig/50-hyprminimal.conf" "$HOME/.config/fontconfig/conf.d/50-hyprminimal.conf"
+ln -sfn "$LINK/fontconfig/50-raisdesk.conf" "$HOME/.config/fontconfig/conf.d/50-raisdesk.conf"
 fc-cache -f >/dev/null 2>&1 || true
 
 # ------------------------------------------------------------------ dark theme for GTK/Qt apps
@@ -201,8 +201,8 @@ f="$HOME/.config/qt6ct/qt6ct.conf"
 grep -qs '^\[Appearance\]' "$f" || { printf '[Appearance]\ncolor_scheme_path=/usr/share/qt6ct/colors/darker.conf\ncustom_palette=true\nicon_theme=Papirus-Dark\nstandard_dialogs=default\nstyle=Fusion\n\n'; cat "$f" 2>/dev/null; } > "$f.new" && mv "$f.new" "$f"
 
 # ------------------------------------------------------------------ settings render
-step "Rendering hyprminimal settings"
-"$DIR/bin/hyprminimal-settings" --apply || warn "settings render failed; it is retried at every start"
+step "Rendering raisdesk settings"
+"$DIR/bin/raisdesk-settings" --apply || warn "settings render failed; it is retried at every start"
 
 # ------------------------------------------------------------------ services
 step "Enabling services"
@@ -217,18 +217,18 @@ sudo systemctl enable NetworkManager.service
 systemctl is-active -q NetworkManager || systemctl is-active -q systemd-networkd || systemctl is-active -q iwd \
   || systemctl is-active -q dhcpcd || sudo systemctl start NetworkManager.service || true
 # Hotspot while staying on Wi-Fi: a root-owned copy of the interface helper, runnable by wheel without a password
-sudo install -D -o root -g root -m 755 "$DIR/scripts/hotspot-iface" /usr/local/lib/hyprminimal/hotspot-iface \
+sudo install -D -o root -g root -m 755 "$DIR/scripts/hotspot-iface" /usr/local/lib/raisdesk/hotspot-iface \
   && printf '%s\n' \
-  '// hyprminimal: Settings → Network → Hotspot runs the hotspot next to the Wi-Fi connection through this helper' \
+  '// raisdesk: Settings → Network → Hotspot runs the hotspot next to the Wi-Fi connection through this helper' \
   'polkit.addRule(function (action, subject) {' \
   '  if (action.id == "org.freedesktop.policykit.exec" &&' \
-  '      action.lookup("program") == "/usr/local/lib/hyprminimal/hotspot-iface" &&' \
+  '      action.lookup("program") == "/usr/local/lib/raisdesk/hotspot-iface" &&' \
   '      subject.local && subject.active && subject.isInGroup("wheel")) return polkit.Result.YES;' \
-  '});' | sudo install -D -m 644 /dev/stdin /etc/polkit-1/rules.d/50-hyprminimal-hotspot.rules \
+  '});' | sudo install -D -m 644 /dev/stdin /etc/polkit-1/rules.d/50-raisdesk-hotspot.rules \
   || warn "could not install the hotspot helper; the hotspot will disconnect Wi-Fi while it's on"
 sudo systemctl enable bluetooth.service power-profiles-daemon.service
 # Bluetooth starts off: BlueZ powers adapters on at boot unless AutoEnable=false ([Policy] in main.conf).
-# hyprminimal also switches it off at every login (bin/hyprminimal run_startup); the control center toggles it.
+# raisdesk also switches it off at every login (bin/raisdesk run_startup); the control center toggles it.
 bt=/etc/bluetooth/main.conf
 if [[ -f $bt ]]; then
   if grep -q '^[[:space:]]*AutoEnable[[:space:]]*=' "$bt"; then
@@ -250,25 +250,25 @@ for dm in gdm sddm lightdm ly lxdm; do
 done
 f="$HOME/.bash_profile"
 if (( TTYLOGIN )); then
-  if "$DIR/bin/hyprminimal-greeter" status | grep -q 'greeter: installed'; then
-    step "Removing the hyprminimal login screen (back to the TTY login)"
-    sudo "$DIR/bin/hyprminimal-greeter" uninstall
+  if "$DIR/bin/raisdesk-greeter" status | grep -q 'greeter: installed'; then
+    step "Removing the raisdesk login screen (back to the TTY login)"
+    sudo "$DIR/bin/raisdesk-greeter" uninstall
   fi
   if (( AUTOSTART )); then
     step "Starting Hyprland at login on tty1 (~/.bash_profile)"
-    if grep -qs '^# hyprminimal autostart' "$f"; then
+    if grep -qs '^# raisdesk autostart' "$f"; then
       echo "  already there"
     else
-      printf '\n# hyprminimal autostart: log in on tty1 -> Hyprland\nif [[ -z $WAYLAND_DISPLAY && $(tty) == /dev/tty1 ]]; then\n  exec start-hyprland\nfi\n' >> "$f"
+      printf '\n# raisdesk autostart: log in on tty1 -> Hyprland\nif [[ -z $WAYLAND_DISPLAY && $(tty) == /dev/tty1 ]]; then\n  exec start-hyprland\nfi\n' >> "$f"
     fi
     [[ ${SHELL##*/} == bash ]] || warn "your login shell is $SHELL, not bash: add 'exec start-hyprland' on tty1 to its profile yourself"
   fi
 else
   step "Installing the login screen (greetd + cage)"
-  sudo "$DIR/bin/hyprminimal-greeter" install
+  sudo "$DIR/bin/raisdesk-greeter" install
   # greetd starts Hyprland now: a TTY autostart would start a second one on a tty login
-  if grep -qs '^# hyprminimal autostart' "$f"; then
-    sed -i '/^# hyprminimal autostart/,/^fi$/d' "$f"
+  if grep -qs '^# raisdesk autostart' "$f"; then
+    sed -i '/^# raisdesk autostart/,/^fi$/d' "$f"
     echo "  removed the tty1 autostart from $f"
   fi
 fi
@@ -276,14 +276,14 @@ fi
 # ------------------------------------------------------------------ done
 step "Done"
 cat <<EOF
-  hyprminimal is installed. Reboot and log in:   sudo reboot
+  raisdesk is installed. Reboot and log in:   sudo reboot
 $( (( TTYLOGIN && ! AUTOSTART )) && echo "  (no autostart: after logging in on tty1, run start-hyprland)")
 
   Keys:  Super+Space  terminal · Super+R launcher · Super+S control center · Super+I settings
          Super+H all keybinds · Super+L lock · Super+Q close · Super+Esc power menu
-  Commands are linked in ~/.local/bin (hyprminimal, hyprminimal-settings, ...).
+  Commands are linked in ~/.local/bin (raisdesk, raisdesk-settings, ...).
 EOF
-if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} && -f $HYPR/.hyprminimal ]]; then
-  ask "  Hyprland is running: reload it and start hyprminimal now?" && {
-    hyprctl reload >/dev/null; "$DIR/bin/hyprminimal" start; }
+if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} && -f $HYPR/.raisdesk ]]; then
+  ask "  Hyprland is running: reload it and start raisdesk now?" && {
+    hyprctl reload >/dev/null; "$DIR/bin/raisdesk" start; }
 fi

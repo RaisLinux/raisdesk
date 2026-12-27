@@ -72,5 +72,5 @@ tooltip label { color: @on_surface_var; }
 #pulseaudio, #network.wifi, #bluetooth, #tray { color: @on_surface; }
 #pulseaudio.muted, #bluetooth.off, #bluetooth.disabled { color: @outline; }
 
-/* a part of hyprminimal failed (scripts/errors.sh): red pill, click opens Settings on that part */
+/* a part of raisdesk failed (scripts/errors.sh): red pill, click opens Settings on that part */
 #custom-errors { color: #1f2335; background: #f7768e; border-radius: 4px; padding: 0 10px; margin: 6px 4px; font-weight: 700; }

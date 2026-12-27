@@ -1,6 +1,6 @@
 # Keybindings
 
-Every shortcut hyprminimal sets, taken from [`hypr/config/keybind.lua`](hypr/config/keybind.lua).
+Every shortcut raisdesk sets, taken from [`hypr/config/keybind.lua`](hypr/config/keybind.lua).
 **Super** is the Windows / Command key.
 
 Press **Super+H** to see them on screen, search them, and change them. The editor backs up
@@ -17,7 +17,7 @@ See [GUIDE.md §3](GUIDE.md#3-keybinds).
 | Super+E | File manager (thunar) |
 | Super+B | Browser (firefox) |
 
-## hyprminimal
+## raisdesk
 
 | Key | Does |
 |---|---|

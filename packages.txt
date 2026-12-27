@@ -1,4 +1,4 @@
-# hyprminimal runtime: official Arch repos only (core/extra). `hyprminimal status` and install.sh check these.
+# raisdesk runtime: official Arch repos only (core/extra). `raisdesk status` and install.sh check these.
 # install.sh installs these plus the base desktop (see its BASE list).
 
 # Desktop UI
@@ -7,7 +7,7 @@ waybar                    # Status bar: workspace, clock, CPU, RAM, battery, net
 
 # Hyprland session management
 hyprlock                  # Lock screen when manually locking the session.
-greetd                    # Login daemon on tty1 (bin/hyprminimal-greeter).
+greetd                    # Login daemon on tty1 (bin/raisdesk-greeter).
 cage                      # Tiny kiosk compositor the login screen runs in.
 json-c                    # greetd messages in greeter/greeter.c (built at install).
 

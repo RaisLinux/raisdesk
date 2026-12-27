@@ -2,8 +2,8 @@
 // Shared by Settings → Network and the bar's network popup. Everything here blocks: worker threads only.
 
 #define NM_AP_IF "ap0"   // hotspot next to the Wi-Fi connection: hostapd on this second interface, run by
-#define NM_IFACE_HELPER "/usr/local/lib/hyprminimal/hotspot-iface"   // this root helper (install.sh)
-#define NM_HELPER_RUN "/run/hyprminimal-hotspot"
+#define NM_IFACE_HELPER "/usr/local/lib/raisdesk/hotspot-iface"   // this root helper (install.sh)
+#define NM_HELPER_RUN "/run/raisdesk-hotspot"
 #define NM_OPENVPN "/usr/lib/NetworkManager/VPN/nm-openvpn-service.name"
 #define NM_SAVED_SHOWN 5    // "Saved networks" rows before "Show all"
 #define NM_NEARBY_SHOWN 5   // "Nearby networks": the strongest few, the rest behind "Show all"
@@ -646,7 +646,7 @@ static gboolean nm_hotspot_set(gboolean on, char **err) {
     if (!d->wdev || !d->ap) { *err = g_strdup("this Wi-Fi adapter can't host a hotspot"); ok = FALSE; }
     else if (!on) { if (hs && hs->active) ok = nm_hotspot_down(hs, err); }
     else if (!(hs && hs->active)) {
-        char host[256] = "hyprminimal", *psk = hs ? NULL : nm_new_psk();
+        char host[256] = "raisdesk", *psk = hs ? NULL : nm_new_psk();
         gethostname(host, sizeof host - 1);
         ok = nm_hotspot_up(d, hs, hs ? hs->ssid : host, hs ? hs->psk : psk, hs ? hs->band : "", err);
         g_free(psk);

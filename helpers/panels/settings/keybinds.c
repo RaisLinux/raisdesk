@@ -182,7 +182,7 @@ static char *kb_summarize(KeybindFile *kf, const char *action) {
             }
         }
         char *c = replace_all(cmd->str, g_get_home_dir(), "~");
-        res = g_str_has_prefix(c, "hyprminimal-msg ") ? g_strdup_printf("Shell: %s", c + strlen("hyprminimal-msg "))
+        res = g_str_has_prefix(c, "raisdesk-msg ") ? g_strdup_printf("Shell: %s", c + strlen("raisdesk-msg "))
                                                        : g_strdup_printf("Run: %s", c);
         g_free(c); g_string_free(cmd, TRUE); g_strfreev(parts); g_free(inner);
     } else res = g_strdup(g_str_has_prefix(a, "hl.dsp.") ? a + 7 : a);
@@ -218,7 +218,7 @@ static gboolean kb_reload(KeybindFile *kf, GError **err) {
     g_hash_table_remove_all(kf->vars);
     g_ptr_array_set_size(kf->binds, 0);
     g_hash_table_insert(kf->vars, g_strdup("scrPath"), g_strdup("~/.config/hypr/Scripts"));
-    g_hash_table_insert(kf->vars, g_strdup("SHELLMSG"), g_strdup("hyprminimal-msg"));
+    g_hash_table_insert(kf->vars, g_strdup("SHELLMSG"), g_strdup("raisdesk-msg"));
     GHashTable *local_fmts = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free);
     char *section = g_strdup("Other");
     gboolean in_key_table = FALSE;
@@ -448,11 +448,11 @@ static void kb_set_description(KeybindFile *kf, Keybind *b, const char *desc) {
 static void kb_remove(KeybindFile *kf, Keybind *b) {
     const char *line = g_ptr_array_index(kf->lines, b->line);
     while (g_ascii_isspace(*line)) line++;
-    kb_set_line(kf, b->line, g_strdup_printf("-- [removed in hyprminimal settings] %s", line));
+    kb_set_line(kf, b->line, g_strdup_printf("-- [removed in raisdesk settings] %s", line));
 }
 
 static void kb_add(KeybindFile *kf, const char *combo, const char *desc, const char *command) {
-    static const char *marker = "-- Custom shortcuts (added in hyprminimal settings)";
+    static const char *marker = "-- Custom shortcuts (added in raisdesk settings)";
     char *c = canon_combo(combo), *lc = lua_str(c), *lcmd = lua_str(command), *ld = lua_str(desc);
     char *bind = g_strdup_printf("hl.bind(%s, hl.dsp.exec_cmd(%s), { description = %s })", lc, lcmd, ld);
     g_free(c); g_free(lc); g_free(lcmd); g_free(ld);
@@ -484,7 +484,7 @@ static char *hypr_ctl(const char *cmd);   // Hyprland IPC request (window.c)
 static char *kb_write_checked(const char *path, const char *text) {
     char *old = NULL;
     if (!g_file_get_contents(path, &old, NULL, NULL)) return g_strdup("cannot read keybind.lua");
-    char *dir = g_build_filename(g_get_home_dir(), ".config", "hypr", ".pre-hyprminimal-backup", NULL);
+    char *dir = g_build_filename(g_get_home_dir(), ".config", "hypr", ".pre-raisdesk-backup", NULL);
     g_mkdir_with_parents(dir, 0755);
     GDateTime *now = g_date_time_new_now_local();
     char *stamp = g_date_time_format(now, "%Y%m%d-%H%M%S"), *bname = g_strdup_printf("keybind.lua.%s", stamp);

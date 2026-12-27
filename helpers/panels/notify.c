@@ -3,8 +3,8 @@
 //   popups: one layer window, a column of cards; click = the app's default action + dismiss. A 3px bar
 //           runs out with the timeout (Settings → Notifications: position, seconds). Critical: no timeout.
 //   history: newest first, until dismissed ("Clear all", a click, the app closing it). Transient: popup only.
-//   bar bell: $XDG_RUNTIME_DIR/hyprminimal/notif.json + SIGRTMIN+8 to waybar, only when its icon changes.
-//   DND: hides popups (critical ones too); kept across restarts in $XDG_RUNTIME_DIR/hyprminimal/dnd.
+//   bar bell: $XDG_RUNTIME_DIR/raisdesk/notif.json + SIGRTMIN+8 to waybar, only when its icon changes.
+//   DND: hides popups (critical ones too); kept across restarts in $XDG_RUNTIME_DIR/raisdesk/dnd.
 #define NOTIF_KEEP 50       // history cap
 #define BAR_SIGNAL 8        // waybar custom/notification "signal"
 
@@ -28,7 +28,7 @@ static struct {
     GtkWidget *win, *col;
     int timeout_s;
     char pos[24];
-    char *run;                          // $XDG_RUNTIME_DIR/hyprminimal
+    char *run;                          // $XDG_RUNTIME_DIR/raisdesk
     char bell[24];                      // last alt written for the bar
 } NT = {.next_id = 1, .timeout_s = 3, .pos = "top-right"};
 
@@ -255,10 +255,10 @@ static void popup_win(void) {
     gtk_window_set_application(w, app);
     gtk_window_set_decorated(w, FALSE);
     gtk_window_set_resizable(w, FALSE);
-    gtk_widget_add_css_class(NT.win, "hyprminimal-notifications");
+    gtk_widget_add_css_class(NT.win, "raisdesk-notifications");
     if (LS) {
         gtk_layer_init_for_window(w);
-        gtk_layer_set_namespace(w, "hyprminimal-notifications");
+        gtk_layer_set_namespace(w, "raisdesk-notifications");
         gtk_layer_set_layer(w, GTK_LAYER_SHELL_LAYER_OVERLAY);
         gtk_layer_set_keyboard_mode(w, GTK_LAYER_SHELL_KEYBOARD_MODE_NONE);   // never takes the keyboard
     }
@@ -405,7 +405,7 @@ static void on_method(GDBusConnection *c, const char *sender, const char *path, 
         const char *caps[] = {"body", "body-markup", "actions", "icon-static", "persistence"};
         g_dbus_method_invocation_return_value(inv, g_variant_new("(@as)", g_variant_new_strv(caps, G_N_ELEMENTS(caps))));
     } else if (!strcmp(method, "GetServerInformation")) {
-        g_dbus_method_invocation_return_value(inv, g_variant_new("(ssss)", "hyprminimal", "hyprminimal", "1.0", "1.2"));
+        g_dbus_method_invocation_return_value(inv, g_variant_new("(ssss)", "raisdesk", "raisdesk", "1.0", "1.2"));
     } else {
         g_dbus_method_invocation_return_error(inv, G_DBUS_ERROR, G_DBUS_ERROR_UNKNOWN_METHOD, "unknown method");
     }
@@ -471,7 +471,7 @@ static void dnd_set(gboolean on) {
 
 static void notify_init(void) {
     NT.list = g_ptr_array_new();
-    NT.run = g_build_filename(g_get_user_runtime_dir(), "hyprminimal", NULL);
+    NT.run = g_build_filename(g_get_user_runtime_dir(), "raisdesk", NULL);
     g_mkdir_with_parents(NT.run, 0700);
     char *f = g_build_filename(NT.run, "dnd", NULL);
     NT.dnd = g_file_test(f, G_FILE_TEST_EXISTS);

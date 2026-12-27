@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Shell actions for your Hyprland keybinds (launcher, lock, media, OSD, panels, ...).
 SELF=$(readlink -f "${BASH_SOURCE[0]}"); DIR=${SELF%/bin/*}   # one fork: this runs on every key press
-export PATH="$DIR/bin:$PATH" HYPRMINIMAL_DIR="$DIR"
+export PATH="$DIR/bin:$PATH" RAISDESK_DIR="$DIR"
 cmd=${1:-}; shift
 # action on the bar popup program (helpers/panels.c); fails fast when it isn't running
-panels_call() { gdbus call --session --dest dev.hyprminimal.Panels --object-path /dev/hyprminimal/Panels \
+panels_call() { gdbus call --session --dest dev.raisdesk.Panels --object-path /dev/raisdesk/Panels \
                   --method org.gtk.Actions.Activate "$1" "$2" "{}" >/dev/null 2>&1; }
 
 case $cmd in
@@ -16,7 +16,7 @@ case $cmd in
                   # Hyprland's red "lockscreen app died" page. Hyprland lets a new locker take over the
                   # lock (misc.allow_session_lock_restore), so restart hyprlock until it exits 0 (= unlocked).
                   conf="$DIR/.generated/hyprlock.conf"; [[ -f $conf ]] || conf="$DIR/hyprlock/hyprlock.conf"
-                  R=${XDG_RUNTIME_DIR:-/tmp}/hyprminimal; mkdir -p "$R"
+                  R=${XDG_RUNTIME_DIR:-/tmp}/raisdesk; mkdir -p "$R"
                   exec 9>"$R/lock.lock"; flock -n 9 || exit 0   # one supervisor (keybind + menu)
                   pidof hyprlock >/dev/null && exit 0
                   for (( tries = 0; tries < 20; tries++ )); do
@@ -33,8 +33,8 @@ case $cmd in
                   panels_call panel "[<'$1'>]" && exit 0
                   # not running (yet): start it; it toggles the popup itself
                   [[ -x $DIR/.generated/bin/panels ]] && exec setsid -f "$DIR/.generated/bin/panels" --panel "$1" >/dev/null 2>&1 </dev/null
-                  notify-send -a hyprminimal -u critical "Bar popups unavailable" \
-                    "helpers/panels.c isn't built yet: run hyprminimal restart (needs gcc, gtk4, gtk4-layer-shell)" ;;
+                  notify-send -a raisdesk -u critical "Bar popups unavailable" \
+                    "helpers/panels.c isn't built yet: run raisdesk restart (needs gcc, gtk4, gtk4-layer-shell)" ;;
   panel-close)    # close the open bar popup (sent by Hyprland on a click outside it, see hypr/layerrules.lua)
                   panels_call panel-close "[]" ;;
   settings-close) # hide the Settings window
@@ -50,11 +50,11 @@ case $cmd in
                   [[ ${1:-} =~ ^[+-][0-9]+$ ]] || exit 2
                   panels_call osd "[<'brightness:$1'>]" ;;
   caffeine)       # block idle, sleep and lid-close until toggled off
-    R=${XDG_RUNTIME_DIR:-/tmp}/hyprminimal
+    R=${XDG_RUNTIME_DIR:-/tmp}/raisdesk
     if [[ -f $R/caffeine.pid ]] && kill "$(cat "$R/caffeine.pid")" 2>/dev/null; then rm -f "$R/caffeine.pid"
-    else setsid systemd-inhibit --what=idle:sleep:handle-lid-switch --who=hyprminimal --why=Caffeine sleep infinity >/dev/null 2>&1 </dev/null &
+    else setsid systemd-inhibit --what=idle:sleep:handle-lid-switch --who=raisdesk --why=Caffeine sleep infinity >/dev/null 2>&1 </dev/null &
          echo $! > "$R/caffeine.pid"; fi ;;
-  caffeine-state) R=${XDG_RUNTIME_DIR:-/tmp}/hyprminimal
+  caffeine-state) R=${XDG_RUNTIME_DIR:-/tmp}/raisdesk
                   [[ -f $R/caffeine.pid ]] && kill -0 "$(cat "$R/caffeine.pid")" 2>/dev/null && echo true || echo false ;;
   bluetooth)      # control center toggle: $1 = on | off. bluetoothctl hangs without bluetoothd
                   systemctl is-active -q bluetooth || exit 0
@@ -64,16 +64,16 @@ case $cmd in
                      && echo true || echo false ;;
   settings)       # Super+I: toggle the Settings window (helpers/panels.c; started when it isn't running)
                   panels_call settings "[<'toggle'>]" && exit 0
-                  exec "$DIR/bin/hyprminimal-settings" ;;
+                  exec "$DIR/bin/raisdesk-settings" ;;
   errors)         # bar error pill: open Settings on the page of the first failed part
                   declare -A P=([waybar]=bar [panels]=notifications [settings]=general)
                   page=general
-                  for f in "${XDG_RUNTIME_DIR:-/tmp}"/hyprminimal/errors/*; do [[ -f $f ]] && { page=${P[${f##*/}]:-general}; break; }; done
-                  exec "$DIR/bin/hyprminimal-settings" --page "$page" ;;
+                  for f in "${XDG_RUNTIME_DIR:-/tmp}"/raisdesk/errors/*; do [[ -f $f ]] && { page=${P[${f##*/}]:-general}; break; }; done
+                  exec "$DIR/bin/raisdesk-settings" --page "$page" ;;
   bar)            # Super+M: show/hide the bar now (waybar SIGUSR1, no restart; pidof ~10 ms vs pkill ~60),
                   # then save it (Settings → Bar → Hide bar) so the bar starts that way next time
                   pid=$(pidof -s waybar) && kill -USR1 "$pid"
                   panels_call bar-toggled "[]" && exit 0
-                  exec "$DIR/bin/hyprminimal-settings" --toggle-bar ;;
-  cheatsheet)     exec "$DIR/bin/hyprminimal-settings" --page keybinds ;;
+                  exec "$DIR/bin/raisdesk-settings" --toggle-bar ;;
+  cheatsheet)     exec "$DIR/bin/raisdesk-settings" --page keybinds ;;
 esac

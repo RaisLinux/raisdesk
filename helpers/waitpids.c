@@ -1,8 +1,8 @@
 // waitpids TIMEOUT_MS PID...: sleep until one of the PIDs exits (any process, not only children) or the
-// timeout passes (-1 = never). Lets the watchdog in bin/hyprminimal block on the kernel instead of
+// timeout passes (-1 = never). Lets the watchdog in bin/raisdesk block on the kernel instead of
 // waking every 3 s to scan /proc: zero wakeups while everything runs.
 // Exit status: 0 = a process exited (or was already gone), 1 = timeout, 2 = usage/error.
-// Built by bin/hyprminimal into .generated/bin/waitpids.
+// Built by bin/raisdesk into .generated/bin/waitpids.
 #define _GNU_SOURCE
 #include <errno.h>
 #include <poll.h>

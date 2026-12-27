@@ -1,4 +1,4 @@
-# hyprminimal
+# raisdesk
 
 Hyprland theme for endless typing and coding.
 No wallpaper, no blur, no animations. Official pacman packages only, and no system upgrade needed:
@@ -13,8 +13,8 @@ session menu. hyprlock starts only when you lock the screen.
 
 ```bash
 sudo pacman -S --needed git
-git clone https://github.com/jasurlive/hyprminimal ~/hyprminimal
-cd ~/hyprminimal && ./install.sh     # then: sudo reboot
+git clone https://github.com/jasurlive/hyprminimal ~/raisdesk
+cd ~/raisdesk && ./install.sh     # then: sudo reboot
 ```
 
 Options: `--no-autostart`, `--reset-hypr`, `--no-gpu`, `-y`.
@@ -24,10 +24,10 @@ If you hate this theme clean it up:
 Uninstall: `./uninstall.sh` (back to stock Hyprland; `--purge` also deletes the repo). See [GUIDE.md §6](GUIDE.md#6-reset-undo-uninstall).
 
 ```bash
-hyprminimal start | stop | status | restart
+raisdesk start | stop | status | restart
 ```
 
-Logs: `$XDG_RUNTIME_DIR/hyprminimal/*.log`. Help: [GUIDE.md](GUIDE.md). Shortcuts: [KEYBINDINGS.md](KEYBINDINGS.md).
+Logs: `$XDG_RUNTIME_DIR/raisdesk/*.log`. Help: [GUIDE.md](GUIDE.md). Shortcuts: [KEYBINDINGS.md](KEYBINDINGS.md).
 
 ## Keys
 
@@ -55,4 +55,4 @@ The ones to learn first. **All shortcuts: [KEYBINDINGS.md](KEYBINDINGS.md)**, or
 | Lock | hyprlock | `hyprlock/` |
 | Settings | C helper (GTK4), part of the popup program | `helpers/panels/settings/`, `settings/panels.css`, `settings.json` |
 
-Keybind edits are backed up to `~/.config/hypr/.pre-hyprminimal-backup/` (the newest 10 are kept).
+Keybind edits are backed up to `~/.config/hypr/.pre-raisdesk-backup/` (the newest 10 are kept).

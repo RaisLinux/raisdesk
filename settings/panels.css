@@ -1,8 +1,8 @@
 /* Bar popups (helpers/panels.c). Tokyo Night Moon colours: themes.recolor()
-   swaps them per theme; `hyprminimal-settings --apply` writes the result to .generated/panels.css. */
-window.hyprminimal-panel { background: transparent; }
+   swaps them per theme; `raisdesk-settings --apply` writes the result to .generated/panels.css. */
+window.raisdesk-panel { background: transparent; }
 /* desktop background (helpers/panels.c): plain theme colour, Arch logo (.generated/arch-logo.png) and wordmark */
-window.hyprminimal-background { background: #222436; }
+window.raisdesk-background { background: #222436; }
 .bg-word { font-size: 30px; font-weight: 300; letter-spacing: 8px; color: #a9b1d6; opacity: 0.45; }
 .bg-logo + .bg-word { margin-top: 18px; }   /* the gap only under the logo */
 .panel {
@@ -93,7 +93,7 @@ window.hyprminimal-background { background: #222436; }
 .panel list.menu > row.urgent:selected { background: alpha(#cf8f9a, 0.2); color: #cf8f9a; }
 
 /* ---------- notification popups (helpers/panels/notify.c) ---------- */
-window.hyprminimal-notifications, window.hyprminimal-osd { background: transparent; }
+window.raisdesk-notifications, window.raisdesk-osd { background: transparent; }
 .notif { color: #c0caf5; }
 .notif-popups .notif {
   background-color: #1f2335; border: 1px solid #4b517a; margin: 4px 6px;
@@ -165,7 +165,7 @@ window.hyprminimal-notifications, window.hyprminimal-osd { background: transpare
 .hm-osd levelbar block { border: none; box-shadow: none; background-image: none; border-radius: 0; min-height: 8px; }
 .hm-osd levelbar block.filled { background: #7a88cf; }
 .hm-osd levelbar block.empty { background: transparent; }
-window.hyprminimal-osd.muted .osd-icon, window.hyprminimal-osd.muted levelbar { opacity: 0.5; }
+window.raisdesk-osd.muted .osd-icon, window.raisdesk-osd.muted levelbar { opacity: 0.5; }
 
 /* ---------- Settings window (Super+I, helpers/panels/settings/) ----------
    Plain GTK4: everything it shows is painted here, so it follows the theme like the popups.

@@ -1,6 +1,6 @@
 // pkg-config: gtk4-layer-shell-0 gtk4 json-glib-1.0 gio-unix-2.0
-// hyprminimal's resident GTK4 program: everything on screen except the bar and the Settings window.
-// Built by bin/hyprminimal into .generated/bin/panels; a component of `hyprminimal start` (the watchdog
+// raisdesk's resident GTK4 program: everything on screen except the bar and the Settings window.
+// Built by bin/raisdesk into .generated/bin/panels; a component of `raisdesk start` (the watchdog
 // restarts it). Software rendering, reads /proc and /sys directly; nmcli, wpctl and the hotspot helper
 // (helpers/panels/settings/nm.c) run off the UI thread.
 //   bar popups: calendar (clock), battery, network, Wi-Fi list, Bluetooth devices (panels/bluetooth.c), system; launcher (Super+R), session menu
@@ -10,9 +10,9 @@
 //   volume / brightness OSD (helpers/panels/osd.c)
 //   desktop background (theme colour + Arch logo), and the Hyprland event watch that closes the control
 //   center on a workspace switch
-// Theme: .generated/panels.css (written by `hyprminimal-settings --apply`), reloaded live; popup position
+// Theme: .generated/panels.css (written by `raisdesk-settings --apply`), reloaded live; popup position
 // and timeout: .generated/notify.conf.
-// D-Bus (org.gtk.Actions on dev.hyprminimal.Panels, /dev/hyprminimal/Panels), used by bin/hyprminimal-msg:
+// D-Bus (org.gtk.Actions on dev.raisdesk.Panels, /dev/raisdesk/Panels), used by bin/raisdesk-msg:
 //   panel s       toggle a popup: calendar | battery | network | wifi | bluetooth | system | launcher |
 //                 session | control
 //   settings s    Settings: toggle | a page (general, bar, notifications, startup, network, keybinds, …)
@@ -288,10 +288,10 @@ static void panel_create(Panel *p) {
     gtk_window_set_application(w, app);
     gtk_window_set_decorated(w, FALSE);
     gtk_window_set_resizable(w, FALSE);
-    gtk_widget_add_css_class(p->win, "hyprminimal-panel");
+    gtk_widget_add_css_class(p->win, "raisdesk-panel");
     if (LS) {
         gtk_layer_init_for_window(w);
-        gtk_layer_set_namespace(w, "hyprminimal-panel");
+        gtk_layer_set_namespace(w, "raisdesk-panel");
         gtk_layer_set_layer(w, GTK_LAYER_SHELL_LAYER_OVERLAY);
         gtk_layer_set_keyboard_mode(w, GTK_LAYER_SHELL_KEYBOARD_MODE_EXCLUSIVE);
     }
@@ -2205,12 +2205,12 @@ static void apps_changed(GFileMonitor *m, GFile *file, GFile *other, GFileMonito
 }
 
 static void launcher_init(void) {
-    char *cdir = g_build_filename(g_get_user_cache_dir(), "hyprminimal", NULL);
+    char *cdir = g_build_filename(g_get_user_cache_dir(), "raisdesk", NULL);
     L.cache = g_build_filename(cdir, "launcher-apps", NULL);
     g_free(cdir);
     const char *xs = getenv("XDG_STATE_HOME");
-    L.recent_path = xs && *xs ? g_build_filename(xs, "hyprminimal", "launcher-recent", NULL)
-                              : g_build_filename(g_get_home_dir(), ".local", "state", "hyprminimal", "launcher-recent", NULL);
+    L.recent_path = xs && *xs ? g_build_filename(xs, "raisdesk", "launcher-recent", NULL)
+                              : g_build_filename(g_get_home_dir(), ".local", "state", "raisdesk", "launcher-recent", NULL);
     L.apps = g_ptr_array_new_with_free_func(lapp_free);
     L.order = g_array_new(FALSE, FALSE, sizeof(int));
     GPtrArray *dirs = app_dirs();
@@ -2380,7 +2380,7 @@ static void launcher_activate(int sel, gboolean clicked) {
     manager_close();
     if (remove) {
         char *title = g_strdup_printf("Remove %s", name), *script = g_build_filename(REPO, "scripts", "remove-app.sh", NULL);
-        const char *argv[] = {"kitty", "--class", "hyprminimal-remove", "--title", title, script, file, name, NULL};
+        const char *argv[] = {"kitty", "--class", "raisdesk-remove", "--title", title, script, file, name, NULL};
         spawn_app(argv);
         g_free(title); g_free(script);
     } else {
@@ -2488,7 +2488,7 @@ static struct { GtkWidget *list; int sel; } SM;
 
 static void session_run(int i) {
     manager_close();
-    char *msg = g_build_filename(REPO, "bin", "hyprminimal-msg", NULL);
+    char *msg = g_build_filename(REPO, "bin", "raisdesk-msg", NULL);
     const char *lock[] = {msg, "lock", NULL};
     const char *suspend[] = {"sh", "-c", "\"$0\" lock & sleep 1; systemctl suspend", msg, NULL};
     const char *reboot[] = {"systemctl", "reboot", NULL}, *off[] = {"systemctl", "poweroff", NULL};
@@ -2616,7 +2616,7 @@ static GPtrArray *bgs;
 static void desktop_conf(gboolean *logo, char **name) {
     char *path = g_build_filename(GEN, "desktop", NULL), *text = NULL;
     *logo = TRUE;
-    *name = g_strdup("hyprminimal");
+    *name = g_strdup("raisdesk");
     if (g_file_get_contents(path, &text, NULL, NULL)) {
         char **lines = g_strsplit(text, "\n", -1);
         for (char **l = lines; *l; l++) {
@@ -2642,9 +2642,9 @@ static void reload_backgrounds(void) {
         GtkWindow *w = GTK_WINDOW(gtk_window_new());
         gtk_window_set_application(w, app);
         gtk_window_set_decorated(w, FALSE);
-        gtk_widget_add_css_class(GTK_WIDGET(w), "hyprminimal-background");
+        gtk_widget_add_css_class(GTK_WIDGET(w), "raisdesk-background");
         gtk_layer_init_for_window(w);
-        gtk_layer_set_namespace(w, "hyprminimal-background");
+        gtk_layer_set_namespace(w, "raisdesk-background");
         gtk_layer_set_layer(w, GTK_LAYER_SHELL_LAYER_BACKGROUND);
         gtk_layer_set_monitor(w, mon);
         gtk_layer_set_exclusive_zone(w, -1);
@@ -2654,7 +2654,7 @@ static void reload_backgrounds(void) {
         gtk_widget_set_halign(v, GTK_ALIGN_CENTER);
         gtk_widget_set_valign(v, GTK_ALIGN_CENTER);
         gtk_widget_set_can_target(v, FALSE);
-        // logo: .generated/arch-logo.png in the theme colour (hyprminimal-settings draws it at 2x: shown at
+        // logo: .generated/arch-logo.png in the theme colour (raisdesk-settings draws it at 2x: shown at
         // half size it stays sharp on scaled screens); missing (never rendered yet) = just the wordmark
         char *png = g_build_filename(GEN, "arch-logo.png", NULL);
         GdkTexture *tex = show_logo ? gdk_texture_new_from_filename(png, NULL) : NULL;
@@ -2789,7 +2789,7 @@ static void act_dnd(GSimpleAction *a, GVariant *v, gpointer d) {   // on | off |
     dnd_set(!strcmp(s, "toggle") ? !NT.dnd : !strcmp(s, "on"));
 }
 static void act_quit(GSimpleAction *a, GVariant *v, gpointer d) { (void)a; (void)v; (void)d; g_application_quit(G_APPLICATION(app)); }
-// Settings: "toggle" (Super+I) or a page name (hyprminimal-settings --page X, the bar's error pill)
+// Settings: "toggle" (Super+I) or a page name (raisdesk-settings --page X, the bar's error pill)
 static void act_settings(GSimpleAction *a, GVariant *v, gpointer d) {
     (void)a; (void)d;
     const char *s = g_variant_get_string(v, NULL);
@@ -2858,7 +2858,7 @@ static int command_line(GApplication *a, GApplicationCommandLine *cl, gpointer d
 }
 
 int main(int argc, char **argv) {
-    const char *env = getenv("HYPRMINIMAL_DIR");
+    const char *env = getenv("RAISDESK_DIR");
     if (env && *env) REPO = g_strdup(env);
     else {   // .generated/bin/panels -> repo
         char *exe = g_file_read_link("/proc/self/exe", NULL);
@@ -2867,13 +2867,13 @@ int main(int argc, char **argv) {
         g_free(exe); g_free(a); g_free(b);
     }
     GEN = g_build_filename(REPO, ".generated", NULL);
-    // hyprminimal-settings --apply / --toggle-bar: render .generated/* from settings.json, no window
+    // raisdesk-settings --apply / --toggle-bar: render .generated/* from settings.json, no window
     if (argc == 2 && (!strcmp(argv[1], "--apply") || !strcmp(argv[1], "--toggle-bar"))) return settings_cli(argv[1]);
     // software rendering: these popups are small and mostly still, and the GPU renderers map the whole
     // Vulkan/GL driver stack (~165 MB RSS vs ~75 MB). GSK_RENDERER in the environment still wins.
     OWN_GSK = !getenv("GSK_RENDERER");   // then apps we launch must not inherit ours
     g_setenv("GSK_RENDERER", "cairo", FALSE);
-    app = gtk_application_new("dev.hyprminimal.Panels", G_APPLICATION_HANDLES_COMMAND_LINE);
+    app = gtk_application_new("dev.raisdesk.Panels", G_APPLICATION_HANDLES_COMMAND_LINE);
     g_signal_connect(app, "startup", G_CALLBACK(startup), NULL);
     g_signal_connect(app, "command-line", G_CALLBACK(command_line), NULL);
     int rc = g_application_run(G_APPLICATION(app), argc, argv);

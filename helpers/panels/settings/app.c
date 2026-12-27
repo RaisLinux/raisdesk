@@ -17,8 +17,8 @@ static int n_pages(void) { return G_N_ELEMENTS(PAGES); }
 
 static char *ui_state_path(void) {   // remembers the page shown last
     const char *xs = getenv("XDG_STATE_HOME");
-    return xs && *xs ? g_build_filename(xs, "hyprminimal", "settings-window.json", NULL)
-                     : g_build_filename(g_get_home_dir(), ".local", "state", "hyprminimal", "settings-window.json", NULL);
+    return xs && *xs ? g_build_filename(xs, "raisdesk", "settings-window.json", NULL)
+                     : g_build_filename(g_get_home_dir(), ".local", "state", "raisdesk", "settings-window.json", NULL);
 }
 
 static char *last_page(void) {
@@ -129,10 +129,10 @@ static void retry_clicked(GtkButton *b, gpointer d) {
         load_settings();
         if (CFG_BROKEN) { settings_toast("settings.json is still not valid JSON", 6); update_banners(); return; }
         changed(CH_THEME);
-        if (stale) settings_toast("settings.json applied. Run hyprminimal restart to show its values here", 8);
+        if (stale) settings_toast("settings.json applied. Run raisdesk restart to show its values here", 8);
         return;
     }
-    char *bin = g_build_filename(REPO, "bin", "hyprminimal", NULL);
+    char *bin = g_build_filename(REPO, "bin", "raisdesk", NULL);
     const char *argv[] = {bin, "respawn", SW.err_comp, NULL};   // clears the error, tries the current settings
     spawn_quiet(argv);
     g_free(bin);
@@ -140,7 +140,7 @@ static void retry_clicked(GtkButton *b, gpointer d) {
 
 static void start_clicked(GtkButton *b, gpointer d) { (void)b; (void)d; shell_cmd("start"); }
 
-// Hyprland matches its window rules on the app id: ours is dev.hyprminimal.Panels, the window says Settings.
+// Hyprland matches its window rules on the app id: ours is dev.raisdesk.Panels, the window says Settings.
 // GTK sends the app id when it gives the surface its toplevel role (gtk_window_present), and ignores a change
 // before that: so on "map", which still comes before the first frame (Hyprland maps on the first buffer).
 static void settings_mapped(GtkWidget *w, gpointer d) {
@@ -167,7 +167,7 @@ static void settings_build(void) {
     SW.win = gtk_window_new();
     GtkWindow *w = GTK_WINDOW(SW.win);
     gtk_window_set_application(w, app);
-    gtk_window_set_title(w, "hyprminimal settings");
+    gtk_window_set_title(w, "raisdesk settings");
     gtk_window_set_default_size(w, 1280, 860);
     // undecorated: no client-side shadow border (12px), which shifted the first frame of a re-show
     gtk_window_set_decorated(w, FALSE);
@@ -220,11 +220,11 @@ static void settings_build(void) {
     gtk_box_append(GTK_BOX(head), SW.title);
     gtk_box_append(GTK_BOX(content), head);
     GtkWidget *sb;
-    SW.run_banner = banner("hyprminimal isn't running. These settings take effect once it starts.", "Start hyprminimal",
+    SW.run_banner = banner("raisdesk isn't running. These settings take effect once it starts.", "Start raisdesk",
                            "hm-banner", NULL, &sb);
     g_signal_connect(sb, "clicked", G_CALLBACK(start_clicked), NULL);
     gtk_box_append(GTK_BOX(content), SW.run_banner);
-    // red banner: the part of hyprminimal this page configures failed (bin/hyprminimal watchdog)
+    // red banner: the part of raisdesk this page configures failed (bin/raisdesk watchdog)
     SW.err_banner = banner("", "Retry", "hm-banner error", &SW.err_lbl, &SW.err_btn);
     g_signal_connect(SW.err_btn, "clicked", G_CALLBACK(retry_clicked), NULL);
     gtk_box_append(GTK_BOX(content), SW.err_banner);

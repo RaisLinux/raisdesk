@@ -855,7 +855,7 @@ static void np_mapped(GtkWidget *w, gpointer d) { (void)w; (void)d; np_reload(FA
 
 static GtkWidget *page_network(void) {
     if (!NP.spin_btns) NP.spin_btns = g_ptr_array_new();
-    char host[256] = "hyprminimal";
+    char host[256] = "raisdesk";
     gethostname(host, sizeof host - 1);
     NP.hs_ssid = g_strdup(host);
     NP.hs_psk = nm_new_psk();

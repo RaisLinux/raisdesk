@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# hyprminimal: Wi-Fi hotspot that runs next to the Wi-Fi connection, for adapters that allow managed + AP
+# raisdesk: Wi-Fi hotspot that runs next to the Wi-Fi connection, for adapters that allow managed + AP
 # at once (`iw list`: `#{ managed } <= 1, #{ AP } <= 1, total <= 2, #channels <= 1`).
 #   printf '%s\n' "$ssid" "$password" | hotspot-iface start <wifi-device>
 #   hotspot-iface stop
@@ -7,16 +7,16 @@
 # which such adapters refuse (EBUSY). So: a virtual access-point interface (ap0) left unmanaged by
 # NetworkManager, hostapd on it (on the network's own channel: one radio, one channel), dnsmasq for
 # addresses and DNS, and an nftables masquerade out through whatever the default route is.
-# Runs as root through pkexec: install.sh copies it, root-owned, to /usr/local/lib/hyprminimal/ and adds a
+# Runs as root through pkexec: install.sh copies it, root-owned, to /usr/local/lib/raisdesk/ and adds a
 # polkit rule letting local wheel users run that copy without a password. Never point the rule at a
 # user-writable file: anything in it would run as root. Every input below is validated for that reason.
 set -euo pipefail
 PATH=/usr/bin:/usr/sbin
 export LC_ALL=C
 AP=ap0
-RUN=/run/hyprminimal-hotspot          # hostapd.conf (0600), pids, dnsmasq.leases (read by Settings)
+RUN=/run/raisdesk-hotspot          # hostapd.conf (0600), pids, dnsmasq.leases (read by Settings)
 NET=10.43.0                           # NetworkManager's own hotspot uses 10.42.0.0/24
-TABLE=hyprminimal_hotspot
+TABLE=raisdesk_hotspot
 
 die() { echo "$*" >&2; exit 1; }
 

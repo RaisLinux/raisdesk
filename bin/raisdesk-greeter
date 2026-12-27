@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# hyprminimal-greeter install|uninstall|status: the lock screen as the login screen (greetd + cage + greeter/greeter.c).
-# Replaces the TTY login on tty1. Needs root: sudo hyprminimal-greeter install
+# raisdesk-greeter install|uninstall|status: the lock screen as the login screen (greetd + cage + greeter/greeter.c).
+# Replaces the TTY login on tty1. Needs root: sudo raisdesk-greeter install
 # Colours and font follow your theme (Settings rewrites the greeter copy of hyprlock.conf). Re-run after editing greeter.c.
 set -euo pipefail
 DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
-DEST=/usr/local/share/hyprminimal-greeter STATE=/var/cache/hyprminimal-greeter
-CONF=/etc/greetd/config.toml BAK=/etc/greetd/config.toml.pre-hyprminimal-greeter
+DEST=/usr/local/share/raisdesk-greeter STATE=/var/cache/raisdesk-greeter
+CONF=/etc/greetd/config.toml BAK=/etc/greetd/config.toml.pre-raisdesk-greeter
 OWNER=${SUDO_USER:-$(stat -c %U "$DIR")}
 
 # keyboard layout from the Hyprland input config, so the password types the same as in the session
@@ -41,8 +41,8 @@ EOF
 
     [[ -f $BAK || ! -f $CONF ]] || cp -p "$CONF" "$BAK"
     cat > "$CONF" <<EOF
-# hyprminimal: greetd shows the hyprminimal login screen (the lock screen look) on tty1.
-# Installed by: sudo hyprminimal-greeter install   (undo: sudo hyprminimal-greeter uninstall)
+# raisdesk: greetd shows the raisdesk login screen (the lock screen look) on tty1.
+# Installed by: sudo raisdesk-greeter install   (undo: sudo raisdesk-greeter uninstall)
 [terminal]
 vt = 1
 

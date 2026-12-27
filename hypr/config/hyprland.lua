@@ -1,4 +1,4 @@
--- hyprminimal default Hyprland config (installed to ~/.config/hypr by install.sh).
+-- raisdesk default Hyprland config (installed to ~/.config/hypr by install.sh).
 -- Everything here is yours to edit; install.sh only rewrites it with --reset-hypr.
 local config_dir = (os.getenv("HOME") or "") .. "/.config/hypr"
 package.path = table.concat({
@@ -34,5 +34,5 @@ hl.config({
     general = { snap = { enabled = true } },
 })
 
--- hyprminimal blur rules and popup behaviour
-pcall(dofile, (os.getenv("HOME") or "") .. "/.local/share/hyprminimal/hypr/layerrules.lua")
+-- raisdesk blur rules and popup behaviour
+pcall(dofile, (os.getenv("HOME") or "") .. "/.local/share/raisdesk/hypr/layerrules.lua")

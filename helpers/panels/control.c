@@ -20,9 +20,9 @@ static struct {
 
 static Panel ccp;
 
-static char *msg_bin(void) { return g_build_filename(REPO, "bin", "hyprminimal-msg", NULL); }
+static char *msg_bin(void) { return g_build_filename(REPO, "bin", "raisdesk-msg", NULL); }
 
-static void run_msg(const char *a, const char *b) {   // bin/hyprminimal-msg a [b], detached
+static void run_msg(const char *a, const char *b) {   // bin/raisdesk-msg a [b], detached
     char *m = msg_bin();
     const char *argv[] = {m, a, b, NULL};
     spawn_app(argv);

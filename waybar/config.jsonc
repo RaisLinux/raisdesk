@@ -1,4 +1,4 @@
-// hyprminimal bar: one thin strip on top, solid, no animations
+// raisdesk bar: one thin strip on top, solid, no animations
 // left: workspaces | center: "15 |" 17:04 | right: media capsule, notifications, battery, download speed
 {
   "layer": "top",
@@ -14,7 +14,7 @@
   "modules-center": ["clock#date", "clock"],
   "modules-right":  ["custom/media", "custom/notification", "battery", "network#speed"],
 
-  // optional widgets (turned on/off in hyprminimal-settings → Bar)
+  // optional widgets (turned on/off in raisdesk-settings → Bar)
   "pulseaudio": {
     "cursor": true,
     "format": "<span size='120%'>{icon}</span>", "format-muted": "<span size='120%'>󰝟</span>",
@@ -27,13 +27,13 @@
     "format-wifi": "<span size='120%'>{icon}</span>", "format-ethernet": "<span size='120%'>󰈀</span>",
     "format-disconnected": "<span size='120%'>󰖪</span>",
     "format-icons": ["󰖩"],
-    "tooltip": false, "on-click": "hyprminimal-msg panel network"
+    "tooltip": false, "on-click": "raisdesk-msg panel network"
   },
   "bluetooth": {
     "cursor": true,
     "format": "<span size='120%'>󰂯</span>", "format-off": "<span size='120%'>󰂲</span>",
     "format-connected": "<span size='120%'>󰂱</span>", "tooltip": false, "on-click": "blueman-manager",
-    "on-click-right": "hyprminimal-msg panel bluetooth"
+    "on-click-right": "raisdesk-msg panel bluetooth"
   },
   "tray": {
     "cursor": true, "icon-size": 18, "spacing": 8 },
@@ -49,14 +49,14 @@
   },
 
   "clock#date": {
-    "cursor": true, "format": "{:%d.%m %a} |", "tooltip": false, "on-click": "hyprminimal-msg panel calendar" },
+    "cursor": true, "format": "{:%d.%m %a} |", "tooltip": false, "on-click": "raisdesk-msg panel calendar" },
   "clock": {
     "cursor": true,
     "format": "{:%H:%M}",
     // no hover info anywhere on the bar: click a module to open its panel
     "tooltip": false,
-    "on-click": "hyprminimal-msg panel calendar",
-    "on-click-right": "hyprminimal-msg control-center"
+    "on-click": "raisdesk-msg panel calendar",
+    "on-click-right": "raisdesk-msg control-center"
   },
 
   // media capsule: helpers/media.c (D-Bus, one small process). The icon is a square-dot equalizer image in
@@ -64,12 +64,12 @@
   // Nothing playing: empty text, waybar hides the capsule.
   "custom/media": {
     "cursor": true,
-    "exec": "$HYPRMINIMAL_DIR/.generated/bin/media",
+    "exec": "$RAISDESK_DIR/.generated/bin/media",
     "return-type": "json",
     "restart-interval": 2,
     "escape": true,
     "tooltip": false,
-    "on-click": "hyprminimal-msg control-center",
+    "on-click": "raisdesk-msg control-center",
     "on-click-middle": "playerctl play-pause",
     "on-scroll-up": "playerctl next",
     "on-scroll-down": "playerctl previous"
@@ -77,7 +77,7 @@
 
   "custom/errors": {
     "cursor": true, "tooltip": false, "return-type": "json", "interval": "once", "signal": 9, "escape": true,
-    "exec": "$HYPRMINIMAL_DIR/scripts/errors.sh", "on-click": "hyprminimal-msg errors"
+    "exec": "$RAISDESK_DIR/scripts/errors.sh", "on-click": "raisdesk-msg errors"
   },
 
   "custom/notification": {
@@ -92,18 +92,18 @@
     },
     "return-type": "json",
     // state written by helpers/panels.c (the notification daemon), which signals the bar only when it changes
-    "exec": "cat \"$XDG_RUNTIME_DIR/hyprminimal/notif.json\" 2>/dev/null || echo '{\"alt\":\"none\"}'",
+    "exec": "cat \"$XDG_RUNTIME_DIR/raisdesk/notif.json\" 2>/dev/null || echo '{\"alt\":\"none\"}'",
     "interval": "once",
     "signal": 8,
-    "on-click": "hyprminimal-msg control-center",
-    "on-click-right": "hyprminimal-msg dnd toggle",
+    "on-click": "raisdesk-msg control-center",
+    "on-click-right": "raisdesk-msg dnd toggle",
     "escape": true
   },
 
   "battery": {
     "cursor": true,
     "interval": 30,
-    // the battery outline is drawn in CSS (hyprminimal-settings), the number sits inside it
+    // the battery outline is drawn in CSS (raisdesk-settings), the number sits inside it
     "states": { "warning": 20, "critical": 10 },
     "format": "{capacity}",
     // linen-yellow bolt while charging, same size as the number (colour = state_bolt in themes.c;
@@ -111,7 +111,7 @@
     "format-charging": "<span foreground='#e8d5a6'>󱐋</span>{capacity}",
     "format-plugged": "{capacity}",
     "tooltip": false,
-    "on-click": "hyprminimal-msg panel battery"
+    "on-click": "raisdesk-msg panel battery"
   },
 
   // download speed: waybar's own network module (kernel byte counters, no helper process)
@@ -123,6 +123,6 @@
     "tooltip": false,
     // left inside its fixed width (see fixed_widths_css): the icon never moves
     "align": 0,
-    "on-click": "hyprminimal-msg panel network"
+    "on-click": "raisdesk-msg panel network"
   }
 }

@@ -20,10 +20,10 @@ static void osd_win(void) {
     gtk_window_set_application(w, app);
     gtk_window_set_decorated(w, FALSE);
     gtk_window_set_resizable(w, FALSE);
-    gtk_widget_add_css_class(O.win, "hyprminimal-osd");
+    gtk_widget_add_css_class(O.win, "raisdesk-osd");
     if (LS) {
         gtk_layer_init_for_window(w);
-        gtk_layer_set_namespace(w, "hyprminimal-osd");
+        gtk_layer_set_namespace(w, "raisdesk-osd");
         gtk_layer_set_layer(w, GTK_LAYER_SHELL_LAYER_OVERLAY);
         gtk_layer_set_keyboard_mode(w, GTK_LAYER_SHELL_KEYBOARD_MODE_NONE);
         gtk_layer_set_anchor(w, GTK_LAYER_SHELL_EDGE_TOP, TRUE);   // centred under the bar

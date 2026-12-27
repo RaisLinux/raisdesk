@@ -1,7 +1,7 @@
-# hyprminimal guide
+# raisdesk guide
 
-How to run hyprminimal, change every setting, and recover when something breaks.
-For what hyprminimal is and how it's built, see [README.md](README.md).
+How to run raisdesk, change every setting, and recover when something breaks.
+For what raisdesk is and how it's built, see [README.md](README.md).
 
 - [1. Everyday use](#1-everyday-use)
 - [2. Settings, all of them](#2-settings-all-of-them) (and [customizing the look](#customizing-the-look))
@@ -18,22 +18,33 @@ For what hyprminimal is and how it's built, see [README.md](README.md).
 
 | Command | What it does |
 |---|---|
-| `hyprminimal start` | Starts hyprminimal (bar, notifications, OSD, desktop background). Packages are not checked at login: `install.sh` verifies them, and `hyprminimal status` lists any missing from `packages.txt` with the `pacman` line to install them. |
-| `hyprminimal stop` | Stops hyprminimal, for this session only. |
-| `hyprminimal restart` | Restarts everything, including the settings process. Run it after editing any file in this folder by hand. |
-| `hyprminimal respawn NAME` | Restarts one component: `waybar` or `panels` (popups, control center, notifications, OSD; rebuilt first if its C source changed). |
-| `hyprminimal build` | Builds the C helpers (`helpers/*.c`, with `helpers/NAME/`) that are older than their source. Exits with an error, and leaves the last built version in place, if one fails to compile; the compiler output is in `helpers-build.log`. `start`, `restart` and `respawn panels` build too, and show a failure as the bar's red error pill. |
-| `hyprminimal status` | Shows whether hyprminimal is active, every process it runs with its memory (PSS: shared libraries split between the processes using them, so the total is real), and any missing packages. |
-| `hyprminimal-settings` | Opens Settings. `--page NAME` opens a specific page, and `--apply` regenerates the configs without opening a window. |
+| `raisdesk start` | Starts raisdesk (bar, notifications, OSD, desktop background). Packages are not checked at login: `install.sh` verifies them, and `raisdesk status` lists any missing from `packages.txt` with the `pacman` line to install them. |
+| `raisdesk stop` | Stops raisdesk, for this session only. |
+| `raisdesk restart` | Restarts everything, including the settings process. Run it after editing any file in this folder by hand. |
+| `raisdesk respawn NAME` | Restarts one component: `waybar` or `panels` (popups, control center, notifications, OSD; rebuilt first if its C source changed). |
+| `raisdesk build` | Builds the C helpers (`helpers/*.c`, with `helpers/NAME/`) that are older than their source. Exits with an error, and leaves the last built version in place, if one fails to compile; the compiler output is in `helpers-build.log`. `start`, `restart` and `respawn panels` build too, and show a failure as the bar's red error pill. |
+| `raisdesk status` | Shows whether raisdesk is active, every process it runs with its memory (PSS: shared libraries split between the processes using them, so the total is real), and any missing packages. |
+| `raisdesk-settings` | Opens Settings. `--page NAME` opens a specific page, and `--apply` regenerates the configs without opening a window. |
 
-All of these are in `~/www/hyprminimal/bin/`.
+All of these are in `~/www/raisdesk/bin/`.
 
-### hyprminimal as the default shell
+### Coming from hyprminimal
 
-`~/.config/hypr/startup.lua` starts hyprminimal at every login:
+raisdesk used to be called hyprminimal. If that is what you have installed, run this once in a terminal:
+
+```sh
+~/www/raisdesk/scripts/migrate-from-hyprminimal.sh
+```
+
+It moves the commands, links, state, login screen and hotspot helper to the new name, and keeps your settings
+and keybinds. A copy of your Hyprland and kitty configs goes to `~/.local/share/raisdesk-migration-*`.
+
+### raisdesk as the default shell
+
+`~/.config/hypr/startup.lua` starts raisdesk at every login:
 
 ```lua
-[[sh -c '"$HOME/www/hyprminimal/bin/hyprminimal" start']],
+[[sh -c '"$HOME/www/raisdesk/bin/raisdesk" start']],
 ```
 
 ### Login screen
@@ -41,12 +52,12 @@ All of these are in `~/www/hyprminimal/bin/`.
 tty1 shows the lock screen as a login screen (greetd → cage → `greeter/greeter.c`, a small GTK4 program):
 clock, date, the user (↑/↓ or the arrows switch users) and a password field, then Hyprland starts.
 Colours, font and sizes come from your theme's `hyprlock.conf`: Settings rewrites the greeter's copy
-(`/usr/local/share/hyprminimal-greeter/hyprlock.conf`, owned by you) on every theme change.
+(`/usr/local/share/raisdesk-greeter/hyprlock.conf`, owned by you) on every theme change.
 
 ```sh
-sudo ~/.local/share/hyprminimal/bin/hyprminimal-greeter install     # also after editing greeter.c
-sudo ~/.local/share/hyprminimal/bin/hyprminimal-greeter uninstall   # back to the TTY login
-~/.local/share/hyprminimal/bin/hyprminimal-greeter status
+sudo ~/.local/share/raisdesk/bin/raisdesk-greeter install     # also after editing greeter.c
+sudo ~/.local/share/raisdesk/bin/raisdesk-greeter uninstall   # back to the TTY login
+~/.local/share/raisdesk/bin/raisdesk-greeter status
 ```
 
 Preview without logging out: `gcc -o /tmp/g greeter/greeter.c $(pkg-config --cflags --libs gtk4 json-c) &&
@@ -116,7 +127,7 @@ Open Settings with **Super+I**. Each change is:
 2. rendered into `.generated/`, then
 3. applied live, without a restart.
 
-You can also edit `settings.json` by hand and then run `hyprminimal restart`.
+You can also edit `settings.json` by hand and then run `raisdesk restart`.
 Any key that is missing from the file falls back to its default.
 
 ### General
@@ -147,11 +158,11 @@ Any key that is missing from the file falls back to its default.
 ### Desktop background
 No wallpaper and no wallpaper program. Hyprland paints the theme's background colour (`misc.background_color`
 in `.generated/hypr-theme.lua`), and the bar popup program (`helpers/panels.c`) draws an Arch logo and
-a name (default "hyprminimal") on a background layer, once per monitor. Both follow the theme live.
+a name (default "raisdesk") on a background layer, once per monitor. Both follow the theme live.
 
 | Setting | Key | Default | Notes |
 |---|---|---|---|
-| Name under the logo | `desktop.name` | `hyprminimal` | Any text; empty = no text. Saved with Enter or the ✓ button. |
+| Name under the logo | `desktop.name` | `raisdesk` | Any text; empty = no text. Saved with Enter or the ✓ button. |
 | Logo | `desktop.logo` | On | Off with an empty name: a plain theme colour, nothing else. |
 
 Both apply live (Settings writes `.generated/desktop`; the popup program watches it and redraws the desktop). The logo is
@@ -169,7 +180,7 @@ Nerd Font glyph without its ™ sign; change the wordmark in `settings/panels.cs
 Plain theme colour behind the clock and the password card, like the desktop: no image, no blur
 (`hyprlock/hyprlock.conf`, recoloured per theme into `.generated/hyprlock.conf`). The page has a Lock now button.
 
-hyprminimal has no idle daemon: the screen never locks, turns off or suspends by itself. Lock with **Super+L**.
+raisdesk has no idle daemon: the screen never locks, turns off or suspends by itself. Lock with **Super+L**.
 
 ### Startup
 Commands to run at login, stored in `startup.commands` as `{"command": "...", "enabled": true}`.
@@ -178,10 +189,10 @@ or pick one with the folder button) or a shell line (`sleep 5 && discord`).
 Each row has a switch (run at login or not), an editable command (press Enter or ✓ to save),
 ▶ to run it now, and a trash button to remove it.
 
-`hyprminimal start` runs the enabled ones **once per login** (per Hyprland session, so also after a
-log out and log in), from your home folder, after the bar is up. `hyprminimal restart`, or `stop` + `start`,
+`raisdesk start` runs the enabled ones **once per login** (per Hyprland session, so also after a
+log out and log in), from your home folder, after the bar is up. `raisdesk restart`, or `stop` + `start`,
 never starts them a second time in the same session.
-Output goes to `$XDG_RUNTIME_DIR/hyprminimal/startup.log`.
+Output goes to `$XDG_RUNTIME_DIR/raisdesk/startup.log`.
 
 ### Network
 - **Airplane mode**: turns Wi-Fi and mobile radios off together.
@@ -196,7 +207,7 @@ Output goes to `$XDG_RUNTIME_DIR/hyprminimal/startup.log`.
   interface (`ap0`, hostapd + dnsmasq, run by `scripts/hotspot-iface`) on the network's channel and Wi-Fi stays
   connected, so it's shared too; the band then follows the network. Otherwise Wi-Fi disconnects while the hotspot
   is on. Needs `dnsmasq` (and `hostapd` for side by side); `install.sh` installs a root-owned copy of the helper
-  in `/usr/local/lib/hyprminimal/` and a polkit rule so wheel users run it without a password.
+  in `/usr/local/lib/raisdesk/` and a polkit rule so wheel users run it without a password.
 - **VPN & other connections**: WireGuard, OpenVPN, mobile broadband and Bluetooth tethering profiles, each
   with an on/off switch and remove. **+** imports a WireGuard `.conf` (and `.ovpn` when
   `networkmanager-openvpn` is installed).
@@ -205,14 +216,14 @@ Output goes to `$XDG_RUNTIME_DIR/hyprminimal/startup.log`.
   hidden network. Save applies it and reconnects if the connection is in use.
 
 ### Night light
-Not built in, to keep hyprminimal light. If you want one, install `hyprsunset` and add `hyprsunset -t 4000`
+Not built in, to keep raisdesk light. If you want one, install `hyprsunset` and add `hyprsunset -t 4000`
 to Settings → Startup, or run it by hand.
 
 ### Keybinds
 See [section 3](#3-keybinds).
 
 ### System
-- **Restart hyprminimal**: reloads bar, notifications and OSD (starts it if it isn't running).
+- **Restart raisdesk**: reloads bar, notifications and OSD (starts it if it isn't running).
 - **Shortcuts to other tools**:
 
   | Button | Opens |
@@ -238,11 +249,11 @@ Tokyo Night colours. `helpers/panels/settings/themes.c` gives every one of those
 colour in the same role into `.generated/`. So:
 
 - **Change the layout or shape of something** (sizes, padding, corners): edit its repo file, then
-  `hyprminimal restart`. Keep using the Tokyo Night colours (the `tokyo` entry and `roles()` in `themes.c`) in it, and the edit
+  `raisdesk restart`. Keep using the Tokyo Night colours (the `tokyo` entry and `roles()` in `themes.c`) in it, and the edit
   works in every theme.
 - **Change a theme's colours**: edit its entry in `THEMES` in `helpers/panels/settings/themes.c`: `bg`,
   `bg_elev`, `surface`, `text`, `text_strong`, `muted`, `accent`, `accent_hover`, `danger`. The other roles
-  are mixed from these in `roles()`. Then `hyprminimal restart` (it rebuilds the C program).
+  are mixed from these in `roles()`. Then `raisdesk restart` (it rebuilds the C program).
 - **Add a theme**: add an entry to `THEMES` in `helpers/panels/settings/themes.c` (themes are dark: the roles
   are mixed for a dark background). It shows up in Settings → General.
 - **Terminal colours**: kitty includes `.generated/kitty-colors.conf` (from `kitty_conf()` in `themes.c`,
@@ -283,7 +294,7 @@ Super+H opens the editor. From it you can search,
 edit, record a new key combo, add shortcuts and remove them.
 
 Every save goes through these steps:
-1. `~/.config/hypr/keybind.lua` is backed up to `~/.config/hypr/.pre-hyprminimal-backup/` (the newest 10 backups are kept).
+1. `~/.config/hypr/keybind.lua` is backed up to `~/.config/hypr/.pre-raisdesk-backup/` (the newest 10 backups are kept).
 2. Hyprland reloads.
 3. If Hyprland reports an error, the change is undone automatically.
 
@@ -291,7 +302,7 @@ Some things the editor doesn't do:
 - Removed shortcuts are commented out, not deleted, so you can bring them back by uncommenting them.
 - Shortcuts defined in a loop, such as Super+1…9, are listed but have to be edited in the file.
 
-Shell actions in `keybind.lua` call `bin/hyprminimal-msg ACTION`, which runs the action in hyprminimal.
+Shell actions in `keybind.lua` call `bin/raisdesk-msg ACTION`, which runs the action in raisdesk.
 
 | Action | Meaning |
 |---|---|
@@ -317,10 +328,10 @@ Shell actions in `keybind.lua` call `bin/hyprminimal-msg ACTION`, which runs the
 | Generated configs (never edit these) | `.generated/`, rebuilt from `settings.json` |
 | Hand-editable base configs | `waybar/`, `settings/panels.css`, `hyprlock/` (written in Tokyo Night colours; themed copies go to `.generated/`) |
 | Themes | `helpers/panels/settings/themes.c` |
-| Logs | `$XDG_RUNTIME_DIR/hyprminimal/*.log` (usually `/run/user/1000/hyprminimal/`). The previous run of each log is kept as `NAME.log.1`. |
-| "hyprminimal is active" flag | `$XDG_RUNTIME_DIR/hyprminimal/active` |
-| Backups of Hyprland files | `~/.config/hypr/.pre-hyprminimal-backup/` |
-| Hyprland files hyprminimal touches | `startup.lua` (autostart), `keybind.lua` (hyprminimal-msg), `hyprland.lua` (last line loads `hypr/layerrules.lua` for popup rules) |
+| Logs | `$XDG_RUNTIME_DIR/raisdesk/*.log` (usually `/run/user/1000/raisdesk/`). The previous run of each log is kept as `NAME.log.1`. |
+| "raisdesk is active" flag | `$XDG_RUNTIME_DIR/raisdesk/active` |
+| Backups of Hyprland files | `~/.config/hypr/.pre-raisdesk-backup/` |
+| Hyprland files raisdesk touches | `startup.lua` (autostart), `keybind.lua` (raisdesk-msg), `hyprland.lua` (last line loads `hypr/layerrules.lua` for popup rules) |
 
 Log files:
 
@@ -338,66 +349,66 @@ Log files:
 
 ### First steps for any problem
 ```bash
-hyprminimal status                                   # what is running? missing packages?
-ls -lt $XDG_RUNTIME_DIR/hyprminimal/                 # which log changed last?
-tail -50 $XDG_RUNTIME_DIR/hyprminimal/waybar.log     # replace waybar with the component
-hyprminimal restart                                  # fixes most problems
+raisdesk status                                   # what is running? missing packages?
+ls -lt $XDG_RUNTIME_DIR/raisdesk/                 # which log changed last?
+tail -50 $XDG_RUNTIME_DIR/raisdesk/waybar.log     # replace waybar with the component
+raisdesk restart                                  # fixes most problems
 ```
 
 ### The watchdog (automatic crash recovery)
-While hyprminimal is active, a watchdog restarts components that die. It does not poll: it sleeps in the kernel
+While raisdesk is active, a watchdog restarts components that die. It does not poll: it sleeps in the kernel
 (`helpers/waitpids.c`) until one of them exits, so it costs nothing while everything runs.
 - **A component dies.** The watchdog restarts it and sends a notification titled *"Bar stopped, restarted it"*, with the last error from the log, or `crashed (SIGSEGV)` if the program crashed.
-- **It dies 3 times within 60 seconds.** The watchdog stops restarting it and sends a critical notification: *"… keeps crashing, stopped restarting it"*. The notification includes the reason, what to check and the log path. Fix the cause, then run `hyprminimal restart`.
+- **It dies 3 times within 60 seconds.** The watchdog stops restarting it and sends a critical notification: *"… keeps crashing, stopped restarting it"*. The notification includes the reason, what to check and the log path. Fix the cause, then run `raisdesk restart`.
 
 To see the crash details, check its core dump: `coredumpctl list waybar`, then `coredumpctl info waybar`.
 
 ### Problems by symptom
 
 **No bar or shell at all after login**
-- Run `hyprminimal start` from a terminal and read its output, then run `hyprminimal status`. If it lists
+- Run `raisdesk start` from a terminal and read its output, then run `raisdesk status`. If it lists
   missing packages, run the `sudo pacman -S --needed …` line it prints.
-- Check that `startup.lua` still has the hyprminimal line (see [section 1](#hyprminimal-as-the-default-shell)).
-- No terminal? Press Super+Enter, or whatever your terminal key is. If even that fails, switch to a TTY with **Ctrl+Alt+F2** and run `hyprminimal start` there, or fix the files from it.
+- Check that `startup.lua` still has the raisdesk line (see [section 1](#raisdesk-as-the-default-shell)).
+- No terminal? Press Super+Enter, or whatever your terminal key is. If even that fails, switch to a TTY with **Ctrl+Alt+F2** and run `raisdesk start` there, or fix the files from it.
 
 **The bar keeps crashing**
 - This usually means a bad edit to `waybar/config.jsonc` or `waybar/style.css`, or an unusual value in Settings → Bar.
-- To find out which, set a value back in Settings, or undo the hand edit, then run `hyprminimal respawn waybar`.
+- To find out which, set a value back in Settings, or undo the hand edit, then run `raisdesk respawn waybar`.
 - Look for the error in `waybar.log`. Waybar names the line it doesn't like.
 - Bar changes are applied by restarting waybar, not by reloading it in place, because waybar 0.15 can segfault on an in-place reload.
 
-**Notification "hyprminimal: settings could not be applied"**
-- Rendering `settings.json` failed, so hyprminimal is using the last working generated files.
+**Notification "raisdesk: settings could not be applied"**
+- Rendering `settings.json` failed, so raisdesk is using the last working generated files.
 - Usually a value has the wrong type, for example `"height": "big"`. Fix it in Settings or in the file.
-- Test it with `hyprminimal-settings --apply`, which prints the error.
+- Test it with `raisdesk-settings --apply`, which prints the error.
 
 **`settings.json` is broken (bad JSON)**
-- If settings.json is broken, hyprminimal keeps your file and the last working look; fix or delete it.
-- Nothing overwrites the file while it's broken: `hyprminimal start`, Settings and Super+M refuse to save, and
+- If settings.json is broken, raisdesk keeps your file and the last working look; fix or delete it.
+- Nothing overwrites the file while it's broken: `raisdesk start`, Settings and Super+M refuse to save, and
   the bar's red error pill and the General page of Settings say why. Deleting the file starts over from the defaults.
-- Find the problem with `jq . ~/www/hyprminimal/settings.json`. It prints the line with the error.
-- After fixing it, press **Apply again** in Settings → General (or run `hyprminimal restart`).
+- Find the problem with `jq . ~/www/raisdesk/settings.json`. It prints the line with the error.
+- After fixing it, press **Apply again** in Settings → General (or run `raisdesk restart`).
 
 **Settings (Super+I) doesn't open, or shows stale pages**
 - Settings is a window of the resident popup program (`helpers/panels.c`, `helpers/panels/settings/`): closing it
-  parks it on a hidden workspace, so Super+I only moves it back. If it hangs, `hyprminimal respawn panels`.
-- After you edit the C files, run `hyprminimal restart`: it rebuilds and restarts the program.
+  parks it on a hidden workspace, so Super+I only moves it back. If it hangs, `raisdesk respawn panels`.
+- After you edit the C files, run `raisdesk restart`: it rebuilds and restarts the program.
 - Errors are in `panels.log`.
 
 **Bar popups (calendar, battery, network) don't appear or appear in the wrong place**
-- They need `gtk4-layer-shell` (`/usr/lib/libgtk4-layer-shell.so`). Install it with `sudo pacman -S gtk4-layer-shell`, then run `hyprminimal restart`.
+- They need `gtk4-layer-shell` (`/usr/lib/libgtk4-layer-shell.so`). Install it with `sudo pacman -S gtk4-layer-shell`, then run `raisdesk restart`.
 
 **No popups, control center, notifications or OSD** (a notification or the bar's red pill says the build failed)
 - They are one C program, `helpers/panels.c` (with `helpers/panels/*.c`), built into `.generated/bin/panels`.
-- Install the build tools: `sudo pacman -S --needed gcc pkgconf gtk4 gtk4-layer-shell`, then run `hyprminimal restart`.
+- Install the build tools: `sudo pacman -S --needed gcc pkgconf gtk4 gtk4-layer-shell`, then run `raisdesk restart`.
 - The compiler output is in `helpers-build.log`, the program's own messages in `panels.log`.
 
 **Notifications go to another daemon, or appear twice**
 - Another notification daemon (mako, dunst) owns `org.freedesktop.Notifications`. Check with
-  `busctl --user status org.freedesktop.Notifications`, stop it, then run `hyprminimal respawn panels`.
+  `busctl --user status org.freedesktop.Notifications`, stop it, then run `raisdesk respawn panels`.
 
 **No volume or brightness OSD**
-- Run `hyprminimal respawn panels` and check `panels.log`.
+- Run `raisdesk respawn panels` and check `panels.log`.
 - Volume goes through `wpctl` (wireplumber); brightness through logind, which needs a backlight in `/sys/class/backlight`.
 
 **The media capsule is empty or shows the wrong player**
@@ -405,7 +416,7 @@ To see the crash details, check its core dump: `coredumpctl list waybar`, then `
 - To see which players are available, run `playerctl -l`.
 
 **Plain background without the Arch logo**
-- The bar popup program isn't running: `pgrep -f .generated/bin/panels || hyprminimal restart`.
+- The bar popup program isn't running: `pgrep -f .generated/bin/panels || raisdesk restart`.
 
 **The lock screen is stuck or won't accept your password**
 - Make sure Caps Lock is off and the keyboard layout is the one your password uses.
@@ -415,22 +426,22 @@ To see the crash details, check its core dump: `coredumpctl list waybar`, then `
 **A keybind edit broke a shortcut**
 - The editor already undoes changes that Hyprland rejects. If a change was valid but did the wrong thing, restore the previous file:
   ```bash
-  ls -t ~/.config/hypr/.pre-hyprminimal-backup/           # newest first
-  cp ~/.config/hypr/.pre-hyprminimal-backup/keybind.lua ~/.config/hypr/keybind.lua
+  ls -t ~/.config/hypr/.pre-raisdesk-backup/           # newest first
+  cp ~/.config/hypr/.pre-raisdesk-backup/keybind.lua ~/.config/hypr/keybind.lua
   hyprctl reload
   ```
 
-**Hyprland shows a config error after an hyprminimal change**
-- Run `hyprctl configerrors` to see the error. Then restore the affected file (`startup.lua`, `hyprland.lua` or `keybind.lua`) from `~/.config/hypr/.pre-hyprminimal-backup/`.
+**Hyprland shows a config error after a raisdesk change**
+- Run `hyprctl configerrors` to see the error. Then restore the affected file (`startup.lua`, `hyprland.lua` or `keybind.lua`) from `~/.config/hypr/.pre-raisdesk-backup/`.
 - To check a Lua file's syntax: `luac -p ~/.config/hypr/startup.lua`
 
 **Logging in on tty1 doesn't start Hyprland**
-- `~/.bash_profile` needs the `# hyprminimal autostart` block (`./install.sh` adds it). It only runs on tty1, in a login shell.
+- `~/.bash_profile` needs the `# raisdesk autostart` block (`./install.sh` adds it). It only runs on tty1, in a login shell.
 - If a display manager still holds tty1, turn it off: `sudo systemctl disable greetd` (or gdm, sddm, ...), then reboot.
 
 **A component won't start and its log is empty**
 - Start it in the foreground to see the error, for example:
-  `waybar -c ~/www/hyprminimal/.generated/waybar.json -s ~/www/hyprminimal/.generated/waybar.css`
+  `waybar -c ~/www/raisdesk/.generated/waybar.json -s ~/www/raisdesk/.generated/waybar.css`
 
 ---
 
@@ -438,32 +449,32 @@ To see the crash details, check its core dump: `coredumpctl list waybar`, then `
 
 ### Reset settings to the defaults
 ```bash
-cd ~/www/hyprminimal
+cd ~/www/raisdesk
 mv settings.json settings.json.old      # keep it, just in case
 rm -rf .generated
-hyprminimal restart                        # everything is rebuilt from the defaults
+raisdesk restart                        # everything is rebuilt from the defaults
 ```
 
-### Uninstall hyprminimal completely
+### Uninstall raisdesk completely
 ```bash
-cd ~/www/hyprminimal
+cd ~/www/raisdesk
 ./uninstall.sh            # lists what goes, asks once, then removes it
 sudo reboot
 ```
 It undoes everything `install.sh` did: the login screen (back to the plain TTY login on tty1), the
 tty1 autostart in `~/.bash_profile`, `~/.config/hypr`, `kitty.conf`, the font, GTK, Qt and Firefox
-tweaks, the hotspot helper and its polkit rule, `~/.local/share/hyprminimal`, the
-`~/.local/bin/hyprminimal*` links, caches, state, `.generated/` and `settings.json`.
+tweaks, the hotspot helper and its polkit rule, `~/.local/share/raisdesk`, the
+`~/.local/bin/raisdesk*` links, caches, state, `.generated/` and `settings.json`.
 After the reboot, log in on tty1 and run `start-hyprland`. Hyprland writes its own default config
 because `~/.config/hypr` is gone, so you get stock Hyprland. Run `./install.sh` again to reinstall from scratch.
 
 | Option | What it adds |
 |---|---|
-| `--restore` | Puts back the configs `install.sh` moved away (`~/.config/hypr.pre-hyprminimal-*`, `kitty.conf.pre-hyprminimal-*`) instead of starting from Hyprland's defaults. |
-| `--packages` | Also removes the hyprminimal-only packages in `packages.txt` (`pacman -Rnsu`, so anything another package still needs stays). hyprland, kitty, NetworkManager and the basics `install.sh` needs are always kept. |
+| `--restore` | Puts back the configs `install.sh` moved away (`~/.config/hypr.pre-raisdesk-*`, `kitty.conf.pre-raisdesk-*`) instead of starting from Hyprland's defaults. |
+| `--packages` | Also removes the raisdesk-only packages in `packages.txt` (`pacman -Rnsu`, so anything another package still needs stays). hyprland, kitty, NetworkManager and the basics `install.sh` needs are always kept. |
 | `--purge` | Also deletes the repo folder. |
 | `-y` | Doesn't ask. |
 
-It never touches a `~/.config/hypr` that lacks the `.hyprminimal` marker (a config you kept at
+It never touches a `~/.config/hypr` that lacks the `.raisdesk` marker (a config you kept at
 install time). Enabled services (NetworkManager, bluetooth, power-profiles-daemon) stay enabled, and
-the `*.pre-hyprminimal-*` backups are kept unless `--restore` uses them.
+the `*.pre-raisdesk-*` backups are kept unless `--restore` uses them.

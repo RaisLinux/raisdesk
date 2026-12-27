@@ -1,8 +1,8 @@
 // pkg-config: gio-2.0
 // Bar media capsule (waybar custom/media): the title of what plays, and the equalizer frame as a class.
-// Listens to playerctld on D-Bus (the "current player", started by bin/hyprminimal): no playerctl process.
+// Listens to playerctld on D-Bus (the "current player", started by bin/raisdesk): no playerctl process.
 // While playing it steps the class f0..f3 FPS times a second, so waybar repaints just the small icon
-// (images .generated/media-*.png, drawn by hyprminimal-settings). Paused or stopped: no timer, no wakeups.
+// (images .generated/media-*.png, drawn by raisdesk-settings). Paused or stopped: no timer, no wakeups.
 // Nothing playing: empty text, waybar hides the capsule.
 #define _GNU_SOURCE
 #include <gio/gio.h>

@@ -1,5 +1,5 @@
-// hyprminimal greeter: the lock screen (hyprlock.conf) as a greetd login screen.
-// Runs as the `greeter` user inside cage (see bin/hyprminimal-greeter), talks to greetd over $GREETD_SOCK.
+// raisdesk greeter: the lock screen (hyprlock.conf) as a greetd login screen.
+// Runs as the `greeter` user inside cage (see bin/raisdesk-greeter), talks to greetd over $GREETD_SOCK.
 // Colours, font and sizes come from the hyprlock.conf copied next to it, so the login screen follows the theme.
 //   greeter            real greeter
 //   greeter --test     windowed preview with a fake greetd (password "test"); Esc quits
@@ -14,8 +14,8 @@
 #include <sys/un.h>
 #include <unistd.h>
 
-#define SHARE "/usr/local/share/hyprminimal-greeter"
-#define STATE "/var/cache/hyprminimal-greeter/last-user"
+#define SHARE "/usr/local/share/raisdesk-greeter"
+#define STATE "/var/cache/raisdesk-greeter/last-user"
 
 static gboolean test_mode;
 static GtkWidget *clock_lbl, *date_lbl, *user_lbl, *entry, *prev_btn, *next_btn;
@@ -439,7 +439,7 @@ static void activate(GtkApplication *app, gpointer _) {
 int main(int argc, char **argv) {
     test_mode = argc > 1 && !strcmp(argv[1], "--test");
     load_users();
-    GtkApplication *app = gtk_application_new("dev.hyprminimal.greeter", G_APPLICATION_NON_UNIQUE);
+    GtkApplication *app = gtk_application_new("dev.raisdesk.greeter", G_APPLICATION_NON_UNIQUE);
     g_signal_connect(app, "activate", G_CALLBACK(activate), NULL);
     int st = g_application_run(G_APPLICATION(app), 1, argv);
     g_object_unref(app);

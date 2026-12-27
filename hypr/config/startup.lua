@@ -1,11 +1,11 @@
-local HM = (os.getenv("HOME") or "") .. "/.local/share/hyprminimal"
+local HM = (os.getenv("HOME") or "") .. "/.local/share/raisdesk"
 
 local env = {
     XDG_CURRENT_DESKTOP = "Hyprland",
     XDG_SESSION_TYPE = "wayland",
     XDG_SESSION_DESKTOP = "Hyprland",
     QT_QPA_PLATFORM = "wayland;xcb",
-    QT_QPA_PLATFORMTHEME = "qt6ct",   -- Qt apps: dark palette from ~/.config/qt6ct (set by hyprminimal)
+    QT_QPA_PLATFORMTHEME = "qt6ct",   -- Qt apps: dark palette from ~/.config/qt6ct (set by raisdesk)
     QT_AUTO_SCREEN_SCALE_FACTOR = "1",
     QT_WAYLAND_DISABLE_WINDOWDECORATION = "1",
     ELECTRON_OZONE_PLATFORM_HINT = "auto",
@@ -33,8 +33,8 @@ local exec_once = {
     "gsettings set org.gnome.desktop.interface icon-theme Papirus-Dark",
     "gsettings set org.gnome.desktop.interface cursor-theme Adwaita",
     "wl-clip-persist --clipboard regular",
-    -- hyprminimal shell
-    HM .. "/bin/hyprminimal start",
+    -- raisdesk shell
+    HM .. "/bin/raisdesk start",
 }
 
 hl.on("hyprland.start", function()

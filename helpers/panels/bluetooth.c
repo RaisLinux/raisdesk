@@ -5,7 +5,7 @@
 // BlueZ over D-Bus, all asynchronous (bluetoothctl hangs when bluetoothd isn't running). While adding a
 // device we are its pairing agent: codes are confirmed or typed in the popup.
 #define BZ "org.bluez"
-#define BZ_AGENT "/dev/hyprminimal/BluetoothAgent"
+#define BZ_AGENT "/dev/raisdesk/BluetoothAgent"
 #define BT_SCAN_S 30
 
 typedef struct { char *path, *name, *icon; gboolean paired, connected, trusted; int battery; } BDev;

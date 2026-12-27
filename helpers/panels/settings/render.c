@@ -10,7 +10,7 @@ static JsonNode *CFG;                 // settings.json merged over DEFAULTS
 static const char *DEFAULTS_JSON =
     "{\"general\": {\"font\": \"Noto Sans\", \"theme\": \"" THEME_DEFAULT "\"},"
     // desktop background (helpers/panels.c): the name under the logo ("" = no text), logo on/off
-    " \"desktop\": {\"name\": \"hyprminimal\", \"logo\": true},"
+    " \"desktop\": {\"name\": \"raisdesk\", \"logo\": true},"
     " \"bar\": {\"font_size\": 16, \"icon_size\": 20, \"clock_size\": 18, \"font_weight\": 500,"
     "   \"clock_24h\": true,"
     "   \"hidden\": false,"   // bar off: waybar starts hidden (no exclusive zone), windows use the full screen
@@ -18,7 +18,7 @@ static const char *DEFAULTS_JSON =
     "     \"wifi\": true, \"bluetooth\": false, \"volume\": false, \"tray\": false, \"battery\": true,"
     "     \"network_speed\": false}},"
     " \"notifications\": {\"position\": \"top-right\", \"timeout\": 3},"
-    // run once per login by `hyprminimal start` (.generated/startup): [{"command": str, "enabled": bool}]
+    // run once per login by `raisdesk start` (.generated/startup): [{"command": str, "enabled": bool}]
     " \"startup\": {\"commands\": []}}";
 
 static const struct { const char *key, *label, *side, *module; } WIDGETS[] = {
@@ -34,7 +34,7 @@ static void paths_init(void) {
     if (SETTINGS_PATH) return;
     SETTINGS_PATH = g_build_filename(REPO, "settings.json", NULL);
     const char *rt = getenv("XDG_RUNTIME_DIR");
-    RUN_DIR = g_build_filename(rt && *rt ? rt : "/tmp", "hyprminimal", NULL);
+    RUN_DIR = g_build_filename(rt && *rt ? rt : "/tmp", "raisdesk", NULL);
 }
 
 // ---------------------------------------------------------------- JSON
@@ -617,7 +617,7 @@ static gboolean render(GError **err) {
         char *fl = g_strdup_printf("$font     = %s", font), **sp = g_strsplit(lock, "$font     = Noto Sans", -1);
         char *joined = g_strjoinv(fl, sp), *col = recolor(joined, th);
         gen_write("hyprlock.conf", col);
-        const char *greeter = "/usr/local/share/hyprminimal-greeter/hyprlock.conf";
+        const char *greeter = "/usr/local/share/raisdesk-greeter/hyprlock.conf";
         if (access(greeter, W_OK) == 0) write_if_changed(greeter, col, -1);
         g_free(fl); g_strfreev(sp); g_free(joined); g_free(col); g_free(lock);
     }
@@ -635,7 +635,7 @@ static gboolean render(GError **err) {
     }
     g_free(link);
 
-    // startup commands: one enabled shell line per line, run by `hyprminimal start` once per login
+    // startup commands: one enabled shell line per line, run by `raisdesk start` once per login
     GString *su = g_string_new(NULL);
     JsonArray *cmds = cfg_startup();
     for (guint i = 0; i < json_array_get_length(cmds); i++) {
@@ -667,8 +667,8 @@ static gboolean render(GError **err) {
     char *pt = read_repo("settings/panels.css");
     if (pt) {
         char *pc = recolor(pt, th);
-        char *all = g_strdup_printf("%swindow.hyprminimal-panel, window.hyprminimal-background, window.hyprminimal-notifications, "
-                                    "window.hyprminimal-osd, window.hm-settings { font-family: \"%s\", \"Symbols Nerd Font\"; }\n"
+        char *all = g_strdup_printf("%swindow.raisdesk-panel, window.raisdesk-background, window.raisdesk-notifications, "
+                                    "window.raisdesk-osd, window.hm-settings { font-family: \"%s\", \"Symbols Nerd Font\"; }\n"
                                     ".notif-popups .notif.countdown { animation-duration: %ds; }\n", pc, font, timeout);
         gen_write("panels.css", all);
         g_free(all); g_free(pc); g_free(pt);
@@ -757,7 +757,7 @@ static void gtk_theme(void) {
 // `panels --apply`: regenerate everything from settings.json; `panels --toggle-bar`: flip Bar → Hide bar
 static int settings_cli(const char *what) {
     load_settings();
-    if (CFG_BROKEN) {   // keep the file and the last working .generated/: bin/hyprminimal shows this line
+    if (CFG_BROKEN) {   // keep the file and the last working .generated/: bin/raisdesk shows this line
         char *why = read_error("settings");
         fprintf(stderr, "%s. Fix it or delete it\n", why);
         g_free(why);
