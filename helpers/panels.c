@@ -2314,6 +2314,9 @@ static void launcher_show(int sel) {
     if (L.sel >= 0 && L.sel < L.top) L.top = L.sel;
     if (L.sel >= L.top + LAUNCHER_LINES) L.top = L.sel - LAUNCHER_LINES + 1;
     L.top = CLAMP(L.top, 0, MAX(0, n - LAUNCHER_LINES));
+    // first: a removed row keeps its selected flag, so it would come back highlighted next to the real
+    // selection, and selecting it would do nothing (GTK takes it for selected already)
+    gtk_list_box_unselect_all(GTK_LIST_BOX(L.list));
     gtk_list_box_remove_all(GTK_LIST_BOX(L.list));
     for (int k = 0; k < LAUNCHER_LINES; k++) {
         int i = L.top + k;
