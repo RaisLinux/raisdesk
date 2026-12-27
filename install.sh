@@ -119,6 +119,7 @@ if [[ $(readlink -f "$LINK") != "$DIR" ]]; then
   ln -sfn "$DIR" "$LINK"
 fi
 for b in "$DIR"/bin/*; do ln -sfn "$LINK/bin/${b##*/}" "$HOME/.local/bin/${b##*/}"; done
+ln -sfn "$LINK/bin/raisdesk" "$HOME/.local/bin/rd"   # short name
 chmod +x "$DIR"/bin/* "$DIR"/scripts/*.sh "$DIR"/hypr/config/Scripts/*.sh
 
 # ------------------------------------------------------------------ folders
@@ -281,7 +282,7 @@ $( (( TTYLOGIN && ! AUTOSTART )) && echo "  (no autostart: after logging in on t
 
   Keys:  Super+Space  terminal · Super+R launcher · Super+S control center · Super+I settings
          Super+H all keybinds · Super+L lock · Super+Q close · Super+Esc power menu
-  Commands are linked in ~/.local/bin (raisdesk, raisdesk-settings, ...).
+  Commands are linked in ~/.local/bin (raisdesk or rd, raisdesk-settings, ...).
 EOF
 if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} && -f $HYPR/.raisdesk ]]; then
   ask "  Hyprland is running: reload it and start raisdesk now?" && {

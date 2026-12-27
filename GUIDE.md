@@ -26,6 +26,8 @@ For what raisdesk is and how it's built, see [README.md](README.md).
 | `raisdesk status` | Shows whether raisdesk is active, every process it runs with its memory (PSS: shared libraries split between the processes using them, so the total is real), and any missing packages. |
 | `raisdesk-settings` | Opens Settings. `--page NAME` opens a specific page, and `--apply` regenerates the configs without opening a window. |
 
+`rd` is short for `raisdesk`: `rd restart`, `rd status`.
+
 All of these are in `~/www/raisdesk/bin/`.
 
 ### Coming from hyprminimal
@@ -464,7 +466,7 @@ sudo reboot
 It undoes everything `install.sh` did: the login screen (back to the plain TTY login on tty1), the
 tty1 autostart in `~/.bash_profile`, `~/.config/hypr`, `kitty.conf`, the font, GTK, Qt and Firefox
 tweaks, the hotspot helper and its polkit rule, `~/.local/share/raisdesk`, the
-`~/.local/bin/raisdesk*` links, caches, state, `.generated/` and `settings.json`.
+`~/.local/bin/raisdesk*` and `rd` links, caches, state, `.generated/` and `settings.json`.
 After the reboot, log in on tty1 and run `start-hyprland`. Hyprland writes its own default config
 because `~/.config/hypr` is gone, so you get stock Hyprland. Run `./install.sh` again to reinstall from scratch.
 

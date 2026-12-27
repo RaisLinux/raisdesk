@@ -49,7 +49,7 @@ This removes raisdesk from this system:
   - $HYPR $( ((RESTORE)) && echo "(your pre-raisdesk backup is put back)" || echo "(Hyprland writes its default config on next start)")
   - kitty.conf, the font, GTK and Qt theme files, the Firefox file-dialog tweak
   - the hotspot helper and its polkit rule
-  - $LINK, ~/.local/bin/raisdesk*, caches, state, $DIR/.generated and settings.json
+  - $LINK, ~/.local/bin/raisdesk* and rd, caches, state, $DIR/.generated and settings.json
 ${EXTRA}Kept: system packages$( ((PACKAGES)) && echo " other than the ones above"), enabled services (NetworkManager, bluetooth, ...) and
 any ~/.config/*.pre-raisdesk-* backups.
 EOF
@@ -142,7 +142,7 @@ echo "  removed /usr/local/lib/raisdesk and its polkit rule"
 
 # ------------------------------------------------------------------ links, caches, state
 step "Commands, caches and state"
-for b in "$HOME"/.local/bin/raisdesk*; do
+for b in "$HOME"/.local/bin/raisdesk* "$HOME/.local/bin/rd"; do
   [[ -L $b && $(readlink "$b") == "$LINK"/* ]] && rmv "$b"
 done
 [[ -L $LINK ]] && rmv "$LINK"
