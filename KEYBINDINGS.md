@@ -14,7 +14,7 @@ See [GUIDE.md §3](GUIDE.md#3-keybinds).
 | Super+Space | Terminal (kitty) |
 | Super+Enter | Terminal (kitty) |
 | Super+C | Code editor (`code`) |
-| Super+E | File manager (thunar) |
+| Super+E | File manager (raisfiles) |
 | Super+B | Browser (firefox) |
 
 ## raisdesk

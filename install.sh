@@ -57,7 +57,7 @@ BASE=(
   # bluetooth
   bluez
   # apps the default keybinds open
-  thunar gvfs firefox
+  gvfs firefox
   # screenshots, clipboard, displays
   grim slurp hyprshot satty wl-clipboard wl-clip-persist nwg-displays
   # look
